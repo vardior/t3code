@@ -19,6 +19,7 @@ import {
   useComposerDraftStore,
 } from "../composerDraftStore";
 import { newDraftId, newThreadId } from "../lib/utils";
+import { isBotsSidebarLocation } from "../components/bots/botNavigation";
 import { orderItemsByPreferredIds } from "../components/Sidebar.logic";
 import {
   deriveLogicalProjectKeyFromSettings,
@@ -115,6 +116,13 @@ export function createNewThreadHandler(router: AnyRouter) {
       prompt?: string;
     },
   ): Promise<{ draftId: DraftId; threadId: ThreadId } | null> => {
+    const openDraft = (draftId: DraftId) =>
+      router.navigate({
+        to: "/draft/$draftId",
+        params: { draftId },
+        search: isBotsSidebarLocation(router.state.location) ? { sidebar: "bots" } : {},
+        replace: options?.replace ?? false,
+      });
     const projects = readProjects();
     const projectGroupingSettings = selectProjectGroupingSettings(getClientSettings());
     // Read at call time; status pushes replace the config map and would recreate every sidebar handler.
@@ -358,11 +366,7 @@ export function createNewThreadHandler(router: AnyRouter) {
         ) {
           return opened;
         }
-        await router.navigate({
-          to: "/draft/$draftId",
-          params: { draftId: emptyStoredDraftThread.draftId },
-          replace: options?.replace ?? false,
-        });
+        await openDraft(emptyStoredDraftThread.draftId);
         return opened;
       })();
     }
@@ -422,11 +426,7 @@ export function createNewThreadHandler(router: AnyRouter) {
       }
       seedPrompt(draftId);
       defaultEnvMode?.applyProjectFile(draftId);
-      await router.navigate({
-        to: "/draft/$draftId",
-        params: { draftId },
-        replace: options?.replace ?? false,
-      });
+      await openDraft(draftId);
       return { draftId, threadId };
     })();
   };

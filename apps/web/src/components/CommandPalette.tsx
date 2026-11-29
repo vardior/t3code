@@ -1,3 +1,4 @@
+import { parseBotsSidebarSearch } from "./bots/botNavigation";
 import { useOpenBots } from "./bots/useOpenBots";
 import { useThreadDestination } from "./bots/useThreadDestination";
 import { useBotRouteThreadRef } from "./bots/useBotRouteThreadRef";
@@ -643,7 +644,11 @@ function OpenCommandPaletteDialog(props: {
       return false;
     }
     if (router.latestLocation.pathname === pathnameAtSubmit) {
-      await navigate({ to: "/draft/$draftId", params: { draftId: addProjectDraftId } });
+      await navigate({
+        to: "/draft/$draftId",
+        params: { draftId: addProjectDraftId },
+        search: parseBotsSidebarSearch,
+      });
     }
     return true;
   };

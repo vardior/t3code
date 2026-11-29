@@ -29,7 +29,7 @@ const testState = vi.hoisted(() => {
   let openDraftRoute: { readonly kind: "draft"; readonly draftId: string } | null = null;
   const router = {
     state: {
-      location: { href: "/" },
+      location: { href: "/", pathname: "/", search: {} },
       matches: [{ params: {} }],
     },
     navigate: vi.fn(async (request: { readonly params: { readonly draftId: string } }) => {
@@ -119,7 +119,7 @@ const testState = vi.hoisted(() => {
         defaultModelSelection: null,
         defaultRuntimeMode: "full-access",
       };
-      router.state.location.href = "/";
+      router.state.location = { href: "/", pathname: "/", search: {} };
       router.navigate.mockClear();
       draftStore.setDraftThreadContext.mockClear();
       draftStore.setLogicalProjectDraftThreadId.mockClear();
@@ -283,6 +283,24 @@ describe.each([
     },
   ],
 ])("useNewThreadHandler with a %s draft", (_, draft) => {
+  it("keeps the Bots sidebar when opening a draft from Bots", async () => {
+    testState.reset(draft);
+    testState.router.state.location = {
+      href: "/bots?bot=helper",
+      pathname: "/bots",
+      search: { bot: "helper" },
+    };
+
+    await useNewThreadHandler()({
+      environmentId: "environment-ssh",
+      projectId: "project-remote",
+    } as never);
+
+    expect(testState.router.navigate).toHaveBeenCalledWith(
+      expect.objectContaining({ search: { sidebar: "bots" } }),
+    );
+  });
+
   it("opens the draft before the project file is read, then applies its workspace default", async () => {
     testState.reset(draft, { envMode: null, startFromOrigin: false });
     const opened = await useNewThreadHandler()({
