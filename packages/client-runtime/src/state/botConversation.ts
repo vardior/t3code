@@ -7,11 +7,13 @@ import {
   isListedThreadLineage,
   type BotMorning,
   type BotSummary,
+  type BotWorker,
   type ChatAttachmentId,
   type OrchestrationV2ConversationMessage,
   type OrchestrationV2Run,
   type OrchestrationV2TurnItem,
   type OrchestrationV2ThreadProjection,
+  type ScheduledTask,
 } from "@t3tools/contracts";
 import {
   usageLimitBlockedRun,
@@ -243,6 +245,26 @@ const ACTIVE_RUN_STATUSES: ReadonlySet<string> = new Set([
 
 function isActiveRunStatus(status: string | null | undefined): boolean {
   return status != null && ACTIVE_RUN_STATUSES.has(status);
+}
+
+function botWorkerPriority(worker: BotWorker) {
+  if (worker.status === "waiting") return 0;
+  return isActiveRunStatus(worker.status) ? 1 : 2;
+}
+
+export function orderBotWorkers(workers: ReadonlyArray<BotWorker>) {
+  return [...workers]
+    .reverse()
+    .sort((left, right) => botWorkerPriority(left) - botWorkerPriority(right));
+}
+
+export function botScheduleFailed(task: Pick<ScheduledTask, "lastRunStatus" | "lastRunError">) {
+  return task.lastRunStatus === "failed" || Boolean(task.lastRunError);
+}
+
+export function orderBotSchedules(tasks: ReadonlyArray<ScheduledTask>) {
+  const priority = (task: ScheduledTask) => (task.enabled && botScheduleFailed(task) ? 0 : 1);
+  return [...tasks].sort((left, right) => priority(left) - priority(right));
 }
 
 export function botNeedsYou(

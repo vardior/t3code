@@ -42,7 +42,28 @@ import {
   shouldLoadEarlierBotChatHistory,
   botRouteEnvironment,
   botRouteText,
+  orderBotWorkers,
 } from "./botConversation.ts";
+
+it("puts waiting and active workers ahead of newer history", () => {
+  const workers = [
+    { title: "Waiting", status: "waiting" },
+    { title: "Running", status: "running" },
+    { title: "Queued", status: "queued" },
+    { title: "Finished", status: "completed" },
+  ].map((worker, index) => ({
+    ...worker,
+    threadId: ThreadId.make(worker.title),
+    createdAt: `2026-11-29T00:00:0${index}.000Z`,
+  }));
+
+  expect(orderBotWorkers(workers).map((worker) => worker.title)).toEqual([
+    "Waiting",
+    "Queued",
+    "Running",
+    "Finished",
+  ]);
+});
 
 describe("bot routing input", () => {
   it("routes only text of at least two words and eight characters", () => {

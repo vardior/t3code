@@ -1,5 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
 import { threadSupportsProviderHandoff } from "@t3tools/client-runtime/state/thread-workflows";
+import {
+  botScheduleFailed,
+  orderBotSchedules,
+  orderBotWorkers,
+} from "@t3tools/client-runtime/state/bot-conversation";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
   isAtomCommandInterrupted,
@@ -99,7 +104,7 @@ export function BotInfoSheet(props: {
             ) : schedules.length === 0 ? (
               <p className="text-muted-foreground">No schedule.</p>
             ) : (
-              schedules.map((task) => (
+              orderBotSchedules(schedules).map((task) => (
                 <ScheduleRow
                   key={task.id}
                   task={task}
@@ -120,27 +125,13 @@ export function BotInfoSheet(props: {
             />
           </InfoSection>
 
-          <InfoSection title="Charter">
-            {detail.data?.charter ? (
-              <ChatMarkdown
-                cwd={undefined}
-                environmentId={props.environmentId}
-                text={detail.data?.charter}
-              />
-            ) : (
-              <p className="text-muted-foreground">
-                {detail.error ?? (detail.data === null ? "Loading…" : "No charter.md.")}
-              </p>
-            )}
-          </InfoSection>
-
           <InfoSection title="Workers">
             {(detail.data?.workers.length ?? 0) === 0 ? (
               <p className="text-muted-foreground">
                 {detail.error ?? (detail.data === null ? "Loading…" : "No workers yet.")}
               </p>
             ) : (
-              (detail.data?.workers ?? []).toReversed().map((worker) => (
+              orderBotWorkers(detail.data?.workers ?? []).map((worker) => (
                 <button
                   key={worker.threadId}
                   type="button"
@@ -153,6 +144,20 @@ export function BotInfoSheet(props: {
                   </span>
                 </button>
               ))
+            )}
+          </InfoSection>
+
+          <InfoSection title="Charter">
+            {detail.data?.charter ? (
+              <ChatMarkdown
+                cwd={undefined}
+                environmentId={props.environmentId}
+                text={detail.data?.charter}
+              />
+            ) : (
+              <p className="text-muted-foreground">
+                {detail.error ?? (detail.data === null ? "Loading…" : "No charter.md.")}
+              </p>
             )}
           </InfoSection>
 
@@ -389,7 +394,7 @@ function ScheduleRow(props: {
           {props.task.threadId === null ? ` · ${props.task.modelSelection.model}` : ""} ·{" "}
           {scheduleStatus(props.task)}
         </span>
-        {props.task.lastRunStatus === "failed" || props.task.lastRunError ? (
+        {botScheduleFailed(props.task) ? (
           <span className="line-clamp-2 text-destructive text-xs">
             Last run failed: {props.task.lastRunError || "Unknown error"}
           </span>

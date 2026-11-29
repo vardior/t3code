@@ -7,6 +7,11 @@ import {
   usePreventRemove,
   type StaticScreenProps,
 } from "@react-navigation/native";
+import {
+  botScheduleFailed,
+  orderBotSchedules,
+  orderBotWorkers,
+} from "@t3tools/client-runtime/state/bot-conversation";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
   isAtomCommandInterrupted,
@@ -21,7 +26,6 @@ import {
   type ScheduledTask,
   ThreadId,
 } from "@t3tools/contracts";
-import * as Arr from "effect/Array";
 import { type ComponentProps, useCallback, useMemo, useRef, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, View } from "react-native";
 import { Screen, ScreenStack, ScreenStackHeaderConfig } from "react-native-screens";
@@ -390,12 +394,7 @@ function BotInfo(props: {
         environments.find((entry) => entry.environmentId === environmentId)?.label ?? environmentId,
       draft: editDraft(task),
     });
-    navigation.dispatch(
-      StackActions.replace("SettingsSheet", {
-        screen: "SettingsContent",
-        params: { screen: "SettingsScheduledTaskEdit" },
-      }),
-    );
+    navigation.dispatch(StackActions.replace("SettingsScheduledTaskEdit"));
   };
 
   return (
@@ -420,7 +419,7 @@ function BotInfo(props: {
         ) : tasks.length === 0 ? (
           <Text className="p-4 text-sm text-foreground-muted">No schedule.</Text>
         ) : (
-          tasks.map((task) => (
+          orderBotSchedules(tasks).map((task) => (
             <View key={task.id} className="flex-row items-center gap-3 px-4 py-3">
               <Pressable
                 accessibilityRole="button"
@@ -439,7 +438,7 @@ function BotInfo(props: {
                       ? ` · ${formatNextScheduledTaskRun(task.nextRunAt, now)}`
                       : ""}
                 </Text>
-                {task.lastRunStatus === "failed" || task.lastRunError ? (
+                {botScheduleFailed(task) ? (
                   <Text className="text-sm text-danger-foreground" numberOfLines={2}>
                     Last run failed: {task.lastRunError || "Unknown error"}
                   </Text>
@@ -488,28 +487,13 @@ function BotInfo(props: {
           {error}
         </Text>
       ) : null}
-      <SettingsSection title="Charter">
-        <View className="p-4">
-          {detail.data?.charter ? (
-            <BotMarkdown
-              text={detail.data?.charter}
-              environmentId={environmentId}
-              onOpenThread={openThread}
-            />
-          ) : (
-            <Text className="text-sm text-foreground-muted">
-              {detail.error ?? (detail.data === null ? "Loading…" : "No charter.md.")}
-            </Text>
-          )}
-        </View>
-      </SettingsSection>
       <SettingsSection title="Workers">
         {(detail.data?.workers.length ?? 0) === 0 ? (
           <Text className="p-4 text-sm text-foreground-muted">
             {detail.error ?? (detail.data === null ? "Loading…" : "No workers yet.")}
           </Text>
         ) : (
-          Arr.reverse(detail.data?.workers ?? []).map((worker) => (
+          orderBotWorkers(detail.data?.workers ?? []).map((worker) => (
             <Pressable
               key={worker.threadId}
               accessibilityRole="button"
@@ -527,6 +511,22 @@ function BotInfo(props: {
             </Pressable>
           ))
         )}
+      </SettingsSection>
+
+      <SettingsSection title="Charter">
+        <View className="p-4">
+          {detail.data?.charter ? (
+            <BotMarkdown
+              text={detail.data?.charter}
+              environmentId={environmentId}
+              onOpenThread={openThread}
+            />
+          ) : (
+            <Text className="text-sm text-foreground-muted">
+              {detail.error ?? (detail.data === null ? "Loading…" : "No charter.md.")}
+            </Text>
+          )}
+        </View>
       </SettingsSection>
       <Pressable
         accessibilityRole="button"
