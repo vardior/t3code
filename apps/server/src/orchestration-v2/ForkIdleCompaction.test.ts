@@ -15,6 +15,7 @@ import {
   RuntimeRequestId,
   type OrchestrationV2ThreadProjection,
 } from "@t3tools/contracts";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as Deferred from "effect/Deferred";
 import * as Stream from "effect/Stream";
 import * as DateTime from "effect/DateTime";
@@ -427,7 +428,7 @@ const database = SqlitePersistence.layerMemory;
 const registry = ProviderAdapterRegistry.layerFromAdapters([adapter]);
 const testLayer = Layer.mergeAll(
   database,
-  ProjectionStore.layer.pipe(Layer.provide(database)),
+  ProjectionStore.layer.pipe(Layer.provide(database), Layer.provide(NodeCrypto.layerDigest)),
   CommandReceiptStore.layer.pipe(Layer.provide(database)),
   registry,
   ProviderReplayHarness.layerWithRegistry({ name: "idle-compaction" }, registry, {
