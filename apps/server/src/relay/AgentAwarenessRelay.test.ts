@@ -239,6 +239,7 @@ const makeTestRelay = Effect.fnUntraced(function* (
         return next;
       }),
     updateProviderInstance: unused,
+    updateProjectMcpServer: unused,
     withSettingsSnapshot: (use) => Ref.get(currentSettings).pipe(Effect.flatMap(use)),
     streamChanges: Stream.fromQueue(settingsChanges),
     subscribeChanges: Effect.succeed(Stream.fromQueue(settingsChanges)),

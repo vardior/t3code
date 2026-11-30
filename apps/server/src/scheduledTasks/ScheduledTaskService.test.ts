@@ -1300,6 +1300,7 @@ it.effect(
     Effect.gen(function* () {
       const strategies = yield* Ref.make<Array<unknown>>([]);
       const layer = ScheduledTaskService.layer.pipe(
+        Layer.provide(NodeServices.layer),
         Layer.provide(
           Layer.mergeAll(
             ManagedPolicy.layerTest(),
