@@ -1,4 +1,5 @@
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
+import * as ThreadHandoff from "../peer/handoff/ThreadHandoff.ts";
 import * as PeerForwarding from "../peer/PeerForwarding.ts";
 import * as PeerLinkRequests from "../peer/PeerLinkRequests.ts";
 import * as PeerLinks from "../peer/PeerLinks.ts";
@@ -2609,6 +2610,7 @@ it.effect(
               Layer.provide(Layer.mock(PeerForwarding.PeerForwarding)({})),
               Layer.provide(Layer.mock(PeerLinkRequests.PeerLinkRequests)({})),
               Layer.provide(Layer.mock(PeerLinks.PeerLinks)({})),
+              Layer.provide(Layer.mock(ThreadHandoff.ThreadHandoff)({})),
               Layer.provide(Layer.mock(RemoteDelegation.RemoteDelegation)({})),
             ),
           ),

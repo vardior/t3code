@@ -513,6 +513,26 @@ it.layer(layerCodexTextGenerationTest)("CodexTextGeneration", (it) => {
     ),
   );
 
+  it.effect("tags bot routing with its own thread source", () =>
+    withFakeCodexEnv(
+      {
+        output: JSON.stringify({ botId: "helper" }),
+        cliVersion: "0.166.0",
+        requireArg: "--thread-source bot_route",
+      },
+      (textGeneration) =>
+        Effect.gen(function* () {
+          const result = yield* textGeneration.generateBotRoute({
+            cwd: process.cwd(),
+            message: "Triage the build failure",
+            bots: [{ id: "helper", job: "Triage build failures" }],
+            modelSelection: DEFAULT_TEST_MODEL_SELECTION,
+          });
+          expect(result.botId).toBe("helper");
+        }),
+    ),
+  );
+
   it.effect("still generates when Codex cannot list its MCP servers", () =>
     withFakeCodexEnv(
       {
