@@ -2040,7 +2040,6 @@ export default function Sidebar({
       }
     })();
   };
-  const attemptPinStable = useStableCallback(attemptPin);
   const attemptUnpin = (threadRef: ScopedThreadRef) => {
     void (async () => {
       const result = await confirmAndUnpinThread(threadRef);
@@ -3287,7 +3286,6 @@ export default function Sidebar({
         onUnsettle={attemptUnsettle}
         onSnooze={attemptSnooze}
         onUnsnooze={attemptUnsnooze}
-        onPin={attemptPinStable}
         onUnpin={attemptUnpin}
         onAcknowledgeWoke={acknowledgeWoke}
         onFileDropThreads={handleThreadFileDrop}
