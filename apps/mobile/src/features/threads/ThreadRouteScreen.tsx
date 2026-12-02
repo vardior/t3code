@@ -667,13 +667,20 @@ function ThreadRouteContent(
     if (!selectedThread) {
       return undefined;
     }
-    if (!history.hasMoreHistory && history.error === null) {
+    const gaps = history.gaps ?? [];
+    if (!history.hasMoreHistory && history.error === null && gaps.length === 0) {
       return undefined;
     }
     return {
       hasMoreHistory: history.hasMoreHistory,
       loading: history.loading,
       error: history.error === null ? null : threadErrorText(history.error, m),
+      gaps,
+      onLoadGap: (gapSeamItemId: string) =>
+        loadEarlierHistory({
+          environmentId: selectedThread.environmentId,
+          input: { threadId: selectedThread.id, gapSeamItemId },
+        }),
       onLoadEarlier: () => {
         void loadEarlierHistory({
           environmentId: selectedThread.environmentId,
@@ -689,6 +696,7 @@ function ThreadRouteContent(
           input: {
             threadId: selectedThread.id,
             throughEntryId,
+            detach: props.presentation === undefined,
             conversationOnly: props.presentation !== undefined,
           },
         });

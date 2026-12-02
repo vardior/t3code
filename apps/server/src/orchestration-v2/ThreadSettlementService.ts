@@ -212,9 +212,7 @@ export function isAutoSettlementCandidate(
   if (backgroundWorkHoldsCompletion(pendingTasks)) return false;
   // Settling ends a watch, which would silently drop a reviewer's later comments.
   if (pendingTasks.some(isPullRequestWatchTask)) return false;
-  if (threadHasQueuedTurnStart(thread, nowMs, thread.latestRunlessRootNode)) return false;
-  // Interrupted runs must keep the same snooze protection the sidebar shows.
-  return !isSnoozed(thread, nowMs);
+  return !threadHasQueuedTurnStart(thread, nowMs, thread.latestRunlessRootNode);
 }
 
 /** Match client effectiveSnoozed so agents and sidebar agree. */
@@ -283,6 +281,7 @@ export function resolveAutoSettlementAt(input: {
           };
   }
   if (input.isBotChild) {
+    if (isSnoozed(thread, input.nowMs)) return null;
     const rootNode = thread.latestRunlessRootNode;
     const status = thread.latestRunId === null ? rootNode?.status : thread.status;
     if (status === "failed" || hasOpenLink || pullRequest?.state === "open") return null;
@@ -294,6 +293,8 @@ export function resolveAutoSettlementAt(input: {
   if (pullRequest !== null && pullRequestSettles(thread, pullRequest, input.autoSettleOnMerge)) {
     return DateTime.makeUnsafe(activityAtMs);
   }
+  // Snooze defers inactivity settlement only; a finished pull request still settles the thread.
+  if (isSnoozed(thread, input.nowMs)) return null;
   const hasPullRequest =
     hasOpenLink ||
     pullRequest !== null ||
@@ -441,6 +442,7 @@ export const make = Effect.gen(function* () {
           return thread;
         }
         if (settlesWithParent(thread)) {
+          if (isSnoozed(thread, nowMs)) return null;
           if (yield* terminals.hasActiveSubprocess({ threadId: thread.id })) return null;
           // The store returns a subagent once its parent is done, or once its own run ended and
           // the parent holds its result. A task delegated from a linked environment has no parent
