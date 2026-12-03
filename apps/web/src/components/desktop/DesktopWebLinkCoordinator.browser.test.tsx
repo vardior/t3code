@@ -204,6 +204,20 @@ it("holds a launch PR link until project discovery settles, then opens the PR vi
   expect(state.openScratchProject).not.toHaveBeenCalled();
 });
 
+it("sends a Needs User link through copied-thread routing and preserves prompt links", async () => {
+  setup();
+  await using _coordinator = await mount(
+    "t3code://threads/local/mcp%3Abot-home",
+    "t3code://threads/local/mcp%3Abot-home?prompt=Continue",
+  );
+  await vi.waitFor(() => {
+    expect(state.navigate.mock.calls).toEqual([
+      [{ href: "/threads/local/mcp%3Abot-home" }],
+      [{ href: "/local/mcp%3Abot-home?prompt=Continue" }],
+    ]);
+  });
+});
+
 const sha = "a".repeat(40);
 const commitUrl = `https://github.com/Effect-TS/effect/pull/9339/commits/${sha}`;
 const threadRef = scopeThreadRef(environmentId, ThreadId.make("thread"));
