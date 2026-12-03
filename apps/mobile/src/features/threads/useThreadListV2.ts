@@ -4,7 +4,6 @@ import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { useLocale, useMessages } from "gt-react-native";
 import { useMemo, useSyncExternalStore } from "react";
 
-import { keepMarked } from "../../i18n/messages";
 import { scopedProjectKey } from "../../lib/scopedEntities";
 import { useOlderSettledShelf, useOlderSettledShelfGrowth } from "../../state/olderSettledShelf";
 import type { PendingNewTask } from "../../state/use-pending-new-tasks";
@@ -89,6 +88,7 @@ export function useThreadListV2(input: {
   readonly settledShelfExpanded: boolean;
   readonly selectedThreadKey: string | null;
 }) {
+  const messages = useMessages();
   const { threads, mainView } = input;
   const workingShelfEnabled = !mainView && input.workingShelfEnabled;
   const layoutTime = useMemo(
@@ -256,7 +256,7 @@ export function useThreadListV2(input: {
         queuedThreadKeys: input.queuedThreadKeys,
         ...(moveAvailability === undefined ? {} : { moveAvailability }),
         shelfPreferencesLoading: !input.shelfPreferencesLoaded,
-        resolve: keepMarked,
+        resolve: messages,
       }),
     [
       layout,
@@ -269,6 +269,7 @@ export function useThreadListV2(input: {
       input.queuedThreadKeys,
       moveAvailability,
       input.shelfPreferencesLoaded,
+      messages,
     ],
   );
   return { layout, items, contentOnlyThreadKeys, olderSettledShelf };

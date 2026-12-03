@@ -4,7 +4,7 @@ import {
 } from "@t3tools/client-runtime/state/bot-conversation";
 import { countOpenItems } from "@t3tools/client-runtime/state/open-items";
 import type { EnvironmentId } from "@t3tools/contracts";
-import { useGT, useMessages } from "gt-react-native";
+import { n, part, plural, useGT, useMessages } from "gt-react-native";
 import { Pressable, View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
@@ -34,25 +34,19 @@ export function MainViewBotRow({
   const detail =
     attention === "needs-you"
       ? shell?.hasPendingApprovals
-        ? gt("Needs approval")
+        ? gt`Needs approval`
         : shell?.hasPendingUserInput
-          ? gt("Needs input")
-          : gt("{count, plural, one {# open item} other {# open items}}", {
-              count: countOpenItems(shell?.openItems),
-            })
+          ? gt`Needs input`
+          : gt`${plural({ count: countOpenItems(shell?.openItems) }, { one: part`${n} open item`, other: part`${n} open items` })}`
       : attention === "failed"
         ? error
-          ? gt("Failed · {error}", { error })
-          : gt("Failed")
+          ? gt`Failed · ${{ error }}`
+          : gt`Failed`
         : attention === "unread"
-          ? (bot.lastReply?.text ?? gt("Unread reply"))
+          ? (bot.lastReply?.text ?? gt`Unread reply`)
           : null;
-  const name = bot.paused ? gt("{name} · paused", { name: bot.name }) : bot.name;
-  const time = working
-    ? gt("working…")
-    : activityAt === null
-      ? ""
-      : relativeTime(activityAt, now, m);
+  const name = bot.paused ? gt`${{ name: bot.name }} · paused` : bot.name;
+  const time = working ? gt`working…` : activityAt === null ? "" : relativeTime(activityAt, now, m);
   const hue = [...bot.name].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 360, 7);
   return (
     <Pressable

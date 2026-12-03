@@ -5,7 +5,7 @@ import {
 } from "@t3tools/client-runtime/state/bot-conversation";
 import { countOpenItems } from "@t3tools/client-runtime/state/open-items";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { useGT, useMessages } from "gt-react";
+import { n, part, plural, useGT, useMessages } from "gt-react";
 import { ArrowLeftIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -141,7 +141,7 @@ export function BotsSidebar() {
               showNewThreadInProjectHint={projects.length > 1}
               searchInputRef={searchInputRef}
               searchQuery={query}
-              searchLabel={gt("Search bots and threads")}
+              searchLabel={gt`Search bots and threads`}
               onSearchQueryChange={setQuery}
               onSearchKeyDown={(event) => {
                 if (event.key === "Escape" && query.length > 0) {
@@ -208,22 +208,20 @@ function BotListItem({
   const detail =
     attention === "needs-you"
       ? shell?.hasPendingApprovals
-        ? gt("Needs approval")
+        ? gt`Needs approval`
         : shell?.hasPendingUserInput
-          ? gt("Needs input")
-          : gt("{count, plural, one {# open item} other {# open items}}", {
-              count: countOpenItems(shell?.openItems),
-            })
+          ? gt`Needs input`
+          : gt`${plural({ count: countOpenItems(shell?.openItems) }, { one: part`${n} open item`, other: part`${n} open items` })}`
       : attention === "failed"
         ? error
-          ? gt("Failed · {error}", { error })
-          : gt("Failed")
+          ? gt`Failed · ${{ error }}`
+          : gt`Failed`
         : attention === "unread"
-          ? (bot.lastReply?.text ?? gt("Unread reply"))
+          ? (bot.lastReply?.text ?? gt`Unread reply`)
           : null;
-  const name = bot.paused ? gt("{name} · paused", { name: bot.name }) : bot.name;
+  const name = bot.paused ? gt`${{ name: bot.name }} · paused` : bot.name;
   const time = working
-    ? gt("working…")
+    ? gt`working…`
     : activityAt === null
       ? ""
       : formatRelativeTimeLabel(activityAt, Date.parse(`${now}:00.000Z`), m);

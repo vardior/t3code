@@ -1,6 +1,6 @@
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
-import { useGT } from "gt-react";
+import { select, useGT } from "gt-react";
 import { ExternalLinkIcon } from "lucide-react";
 import type { MouseEvent } from "react";
 
@@ -54,10 +54,10 @@ export function PullRequestNumberLink({
               });
             }}
             className={cn("shrink-0 cursor-pointer underline-offset-2 hover:underline", className)}
-            aria-label={gt(
-              "Open {term, select, mr {merge request} cr {change request} other {pull request}} #{number} on host",
-              { term: changeRequestTermKind(host.changeRequest), number: detail.number },
-            )}
+            aria-label={gt`Open ${select(
+              { term: changeRequestTermKind(host.changeRequest) },
+              { mr: "merge request", cr: "change request", other: "pull request" },
+            )} #${{ number: detail.number }} on host`}
           >
             #{detail.number}
             {showIcon ? <ExternalLinkIcon aria-hidden className="size-2.5" /> : null}

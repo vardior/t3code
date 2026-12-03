@@ -149,7 +149,7 @@ function HomeBotRow(props: {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${bot.name}${props.environmentLabel ? `, ${props.environmentLabel}` : ""}${bot.paused ? ", paused" : ""}${needsYou ? ", needs you" : unread ? `, ${gt("Unread reply")}` : ""}, ${statusText ?? time}`}
+      accessibilityLabel={`${bot.name}${props.environmentLabel ? `, ${props.environmentLabel}` : ""}${bot.paused ? ", paused" : ""}${needsYou ? ", needs you" : unread ? `, ${gt`Unread reply`}` : ""}, ${statusText ?? time}`}
       className="flex-row items-center gap-3 border-b border-border-subtle px-1 py-3 active:opacity-70"
       onPress={() => props.onSelectBot(environmentId, bot.id)}
     >
