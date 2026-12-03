@@ -16,6 +16,7 @@ import * as Layer from "effect/Layer";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
+import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 
 import * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts";
@@ -624,6 +625,11 @@ it.effect("a fixed-time slot fires once when the wall clock steps back during it
 
       yield* TestClock.setTime(slotMs + 142);
       yield* Effect.flatten(Ref.get(runDueWork));
+      yield* service.subscribeList().pipe(
+        Stream.filter(({ tasks }) => tasks[0]?.runCount === 1),
+        Stream.take(1),
+        Stream.runDrain,
+      );
       // The clock reaches the slot a second time.
       yield* TestClock.setTime(slotMs + 3_000);
       yield* Effect.flatten(Ref.get(runDueWork));
@@ -632,7 +638,14 @@ it.effect("a fixed-time slot fires once when the wall clock steps back during it
       expect((yield* service.list()).tasks[0]?.nextRunAt).toBe(
         DateTime.formatIso(DateTime.toUtc(DateTime.add(slot, { days: 1 }))),
       );
-    }).pipe(Effect.provide(ScheduledTaskService.layer.pipe(Layer.provide(layerDependencies))));
+    }).pipe(
+      Effect.provide(
+        ScheduledTaskService.layer.pipe(
+          Layer.provide(NodeServices.layer),
+          Layer.provide(layerDependencies),
+        ),
+      ),
+    );
   }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
 );
 

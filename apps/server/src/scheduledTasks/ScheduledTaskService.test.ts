@@ -1365,6 +1365,7 @@ it.effect.each([
       const watched = yield* Deferred.make<void>();
       const makeLayer = () =>
         ScheduledTaskService.layer.pipe(
+          Layer.provide(NodeServices.layer),
           Layer.provide(
             Layer.mergeAll(
               ManagedPolicy.layerTest(),
