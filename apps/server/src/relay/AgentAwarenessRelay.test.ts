@@ -308,6 +308,8 @@ const makeTestRelay = Effect.fnUntraced(function* (
           },
         ],
       } as never),
+    getWorkspaceMoveBlocker: unused,
+    hasUnsettledCheckpointCapture: unused,
     getThreadProjection: unused,
     getCheckpointContext: unused,
     getThreadSnapshot: unused,
