@@ -156,7 +156,9 @@ export class ServerUpdateProgressIncompleteError extends Schema.TaggedError<Serv
   }
 }
 
-const DESKTOP_RESUMED_WITHOUT_UPDATE = msg`The desktop app resumed without installing the prepared update.`;
+const DESKTOP_RESUMED_WITHOUT_UPDATE = msg(
+  "The desktop app resumed without installing the prepared update.",
+);
 
 export class ServerUpdateTerminalError extends Schema.TaggedError<ServerUpdateTerminalError>()(
   "ServerUpdateTerminalError",
@@ -381,7 +383,7 @@ export function serverUpdateStateForServerVersion(
 function serverUpdateFailureMessage(error: unknown, resolve: M = mFallback): string {
   return error instanceof Error
     ? (thrownErrorMessage(error, resolve) ?? error.message)
-    : resolve(msg`Server update failed.`);
+    : resolve(msg("Server update failed."));
 }
 
 /** The failed state's `message` and, when the text is ours, its marked text. */
@@ -390,7 +392,7 @@ export function serverUpdateFailure(error: unknown): {
   readonly i18nMessage?: MarkedText;
 } {
   const i18nMessage =
-    error instanceof Error ? errorI18nMessage(error) : [msg`Server update failed.`];
+    error instanceof Error ? errorI18nMessage(error) : [msg("Server update failed.")];
   return i18nMessage === undefined
     ? { message: serverUpdateFailureMessage(error) }
     : { message: serverUpdateFailureMessage(error), i18nMessage };
@@ -435,7 +437,7 @@ export function localizeServerSelfUpdateError<E>(error: E): E {
   if (!isServerSelfUpdateError(error) || error.trackMismatch === undefined) return error;
   return withI18nMessage(
     error,
-    msg`Server update failed:`,
+    msg("Server update failed:"),
     desktopTrackMismatchText(error.trackMismatch),
   );
 }

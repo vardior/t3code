@@ -83,22 +83,22 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
   if (updateState.status === "up-to-date") {
     yield* electronDialog.showMessageBox({
       type: "info",
-      title: m(msg`You're up to date!`),
+      title: m(msg("You're up to date!")),
       message: m(
         msg`T3 Code ${{ version: updateState.currentVersion }} is currently the newest version available.`,
       ),
-      buttons: [m(msg`OK`)],
+      buttons: [m(msg("OK"))],
     });
   } else if (updateState.status === "available") {
     const { response } = yield* electronDialog.showMessageBox({
       type: "info",
-      title: m(msg`Update available`),
+      title: m(msg("Update available")),
       message:
         updateState.availableVersion === null
-          ? m(msg`A new version of T3 Code is available.`)
+          ? m(msg("A new version of T3 Code is available."))
           : m(msg`T3 Code ${{ version: updateState.availableVersion }} is available.`),
       detail: m(msg`You're running T3 Code ${{ version: updateState.currentVersion }}.`),
-      buttons: [m(msg({ context: "button, downloads an app update" })`Download`), m(msg`Later`)],
+      buttons: [m(msg({ context: "button, downloads an app update" })`Download`), m(msg("Later"))],
       defaultId: 0,
       cancelId: 1,
     });
@@ -106,24 +106,24 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
   } else if (updateState.status === "downloading") {
     yield* electronDialog.showMessageBox({
       type: "info",
-      title: m(msg`Update downloading`),
+      title: m(msg("Update downloading")),
       message:
         updateState.availableVersion === null
-          ? m(msg`A new version of T3 Code is already downloading.`)
+          ? m(msg("A new version of T3 Code is already downloading."))
           : m(msg`T3 Code ${{ version: updateState.availableVersion }} is already downloading.`),
-      buttons: [m(msg`OK`)],
+      buttons: [m(msg("OK"))],
     });
   } else if (updateState.status === "downloaded") {
     const version = updateState.downloadedVersion ?? updateState.availableVersion;
     const { response } = yield* electronDialog.showMessageBox({
       type: "info",
-      title: m(msg`Update ready`),
+      title: m(msg("Update ready")),
       message:
         version === null
-          ? m(msg`A new version of T3 Code is ready to install.`)
+          ? m(msg("A new version of T3 Code is ready to install."))
           : m(msg`T3 Code ${{ version }} is ready to install.`),
-      detail: m(msg`T3 Code will restart to install it. Any running tasks will be interrupted.`),
-      buttons: [m(msg({ context: "button, restarts the app" })`Restart`), m(msg`Later`)],
+      detail: m(msg("T3 Code will restart to install it. Any running tasks will be interrupted.")),
+      buttons: [m(msg({ context: "button, restarts the app" })`Restart`), m(msg("Later"))],
       defaultId: 0,
       cancelId: 1,
     });
@@ -131,15 +131,15 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
   } else if (updateState.status === "error") {
     yield* electronDialog.showMessageBox({
       type: "warning",
-      title: m(msg`Update check failed`),
-      message: m(msg`Could not check for updates.`),
+      title: m(msg("Update check failed")),
+      message: m(msg("Could not check for updates.")),
       detail:
         updateState.trackMismatch !== undefined
           ? m(
               msg`This ${{ build: trackLabel(updateState.trackMismatch.buildChannel) }} build can't update from the ${{ saved: trackLabel(updateState.channel) }} track on its own. Switch the update track back to ${{ build: trackLabel(updateState.trackMismatch.buildChannel) }}, or use Review beside Update track to retry the switch to ${{ saved: trackLabel(updateState.channel) }}.`,
             )
-          : (updateState.message ?? m(msg`An unknown error occurred. Please try again later.`)),
-      buttons: [m(msg`OK`)],
+          : (updateState.message ?? m(msg("An unknown error occurred. Please try again later."))),
+      buttons: [m(msg("OK"))],
     });
   }
 }).pipe(Effect.withSpan("desktop.menu.checkForUpdates"));
@@ -154,10 +154,10 @@ const handleCheckForUpdatesMenuClick = Effect.gen(function* () {
     });
     yield* electronDialog.showMessageBox({
       type: "info",
-      title: m(msg`Updates unavailable`),
-      message: m(msg`Automatic updates are not available right now.`),
+      title: m(msg("Updates unavailable")),
+      message: m(msg("Automatic updates are not available right now.")),
       detail: disabledReason.value,
-      buttons: [m(msg`OK`)],
+      buttons: [m(msg("OK"))],
     });
     return;
   }
@@ -231,12 +231,12 @@ export const make = Effect.gen(function* () {
         submenu: [
           { role: "about", label: m(msg`About ${{ appName: environment.displayName }}`) },
           {
-            label: m(msg`Check for Updates...`),
+            label: m(msg("Check for Updates...")),
             click: checkForUpdatesClick,
           },
           { type: "separator" },
           {
-            label: m(msg`Settings...`),
+            label: m(msg("Settings...")),
             accelerator: "CmdOrCtrl+,",
             click: settingsClick,
           },
@@ -244,7 +244,7 @@ export const make = Effect.gen(function* () {
           { role: "services", label: m(msg({ context: "macOS app menu item" })`Services`) },
           { type: "separator" },
           { role: "hide", label: m(msg`Hide ${{ appName: environment.displayName }}`) },
-          { role: "hideOthers", label: m(msg`Hide Others`) },
+          { role: "hideOthers", label: m(msg("Hide Others")) },
           {
             role: "unhide",
             label: m(msg({ context: "macOS app menu item, shows hidden apps" })`Show All`),
@@ -263,14 +263,14 @@ export const make = Effect.gen(function* () {
             ? []
             : [
                 {
-                  label: m(msg`Settings...`),
+                  label: m(msg("Settings...")),
                   accelerator: "CmdOrCtrl+,",
                   click: settingsClick,
                 },
                 { type: "separator" as const },
               ]),
           {
-            label: m(msg`Close Developer Tools`),
+            label: m(msg("Close Developer Tools")),
             accelerator: "CmdOrCtrl+W",
             visible: false,
             click: () => {
@@ -282,13 +282,13 @@ export const make = Effect.gen(function* () {
           },
           // Cmd/Ctrl+W belongs to the renderer's tab close; it must never close the window.
           environment.platform === "darwin"
-            ? { label: m(msg`Close Window`), click: (_item, window) => window?.close() }
+            ? { label: m(msg("Close Window")), click: (_item, window) => window?.close() }
             : {
                 role: "quit",
                 label:
                   environment.platform === "win32"
                     ? m(msg({ context: "File menu item, quits the app" })`Exit`)
-                    : m(msg`Quit`),
+                    : m(msg("Quit")),
               },
         ],
       },
@@ -302,7 +302,7 @@ export const make = Effect.gen(function* () {
           { role: "copy", label: m(msg({ context: "Edit menu item" })`Copy`) },
           { role: "paste", label: m(msg({ context: "Edit menu item" })`Paste`) },
           {
-            label: m(msg`Paste as Text`),
+            label: m(msg("Paste as Text")),
             accelerator: "CmdOrCtrl+Shift+V",
             click: pasteAsTextClick,
           },
@@ -315,8 +315,8 @@ export const make = Effect.gen(function* () {
                 {
                   label: m(msg({ context: "menu, text-to-speech" })`Speech`),
                   submenu: [
-                    { role: "startSpeaking" as const, label: m(msg`Start Speaking`) },
-                    { role: "stopSpeaking" as const, label: m(msg`Stop Speaking`) },
+                    { role: "startSpeaking" as const, label: m(msg("Start Speaking")) },
+                    { role: "stopSpeaking" as const, label: m(msg("Stop Speaking")) },
                   ],
                 },
               ]
@@ -333,25 +333,25 @@ export const make = Effect.gen(function* () {
           { type: "separator" },
           /* Native reload/DevTools/zoom roles target focused guests; these commands must target the app. */
           {
-            label: m(msg`Reload`),
+            label: m(msg("Reload")),
             accelerator: "CmdOrCtrl+R",
             click: mainContentsClick("reload"),
           },
           {
-            label: m(msg`Force Reload`),
+            label: m(msg("Force Reload")),
             accelerator: "Shift+CmdOrCtrl+R",
             click: mainContentsClick("forceReload"),
           },
           {
-            label: m(msg`Toggle Developer Tools`),
+            label: m(msg("Toggle Developer Tools")),
             accelerator: environment.platform === "darwin" ? "Alt+Command+I" : "Ctrl+Shift+I",
             click: mainContentsClick("toggleDevTools"),
           },
           { type: "separator" },
-          { label: m(msg`Actual Size`), accelerator: "CmdOrCtrl+0", click: zoomClick("reset") },
-          { label: m(msg`Zoom In`), accelerator: "CmdOrCtrl+=", click: zoomClick("in") },
+          { label: m(msg("Actual Size")), accelerator: "CmdOrCtrl+0", click: zoomClick("reset") },
+          { label: m(msg("Zoom In")), accelerator: "CmdOrCtrl+=", click: zoomClick("in") },
           {
-            label: m(msg`Zoom In`),
+            label: m(msg("Zoom In")),
             accelerator: "CmdOrCtrl+Plus",
             visible: false,
             click: zoomClick("in"),
@@ -359,35 +359,35 @@ export const make = Effect.gen(function* () {
           ...(environment.platform === "darwin"
             ? [
                 {
-                  label: m(msg`Zoom In`),
+                  label: m(msg("Zoom In")),
                   accelerator: "CmdOrCtrl+Shift+=",
                   visible: false,
                   click: zoomClick("in"),
                 },
               ]
             : []),
-          { label: m(msg`Zoom Out`), accelerator: "CmdOrCtrl+-", click: zoomClick("out") },
+          { label: m(msg("Zoom Out")), accelerator: "CmdOrCtrl+-", click: zoomClick("out") },
           // Keypad codes do not match number-row accelerators.
           {
-            label: m(msg`Actual Size`),
+            label: m(msg("Actual Size")),
             accelerator: "CmdOrCtrl+num0",
             visible: false,
             click: zoomClick("reset"),
           },
           {
-            label: m(msg`Zoom In`),
+            label: m(msg("Zoom In")),
             accelerator: "CmdOrCtrl+numadd",
             visible: false,
             click: zoomClick("in"),
           },
           {
-            label: m(msg`Zoom Out`),
+            label: m(msg("Zoom Out")),
             accelerator: "CmdOrCtrl+numsub",
             visible: false,
             click: zoomClick("out"),
           },
           { type: "separator" },
-          { role: "togglefullscreen", label: m(msg`Toggle Full Screen`) },
+          { role: "togglefullscreen", label: m(msg("Toggle Full Screen")) },
         ],
       },
       {
@@ -403,7 +403,7 @@ export const make = Effect.gen(function* () {
           ...(environment.platform === "darwin"
             ? [
                 { type: "separator" as const },
-                { role: "front" as const, label: m(msg`Bring All to Front`) },
+                { role: "front" as const, label: m(msg("Bring All to Front")) },
               ]
             : []),
         ],
@@ -413,7 +413,7 @@ export const make = Effect.gen(function* () {
         label: m(msg({ context: "menu bar title" })`Help`),
         submenu: [
           {
-            label: m(msg`Check for Updates...`),
+            label: m(msg("Check for Updates...")),
             click: checkForUpdatesClick,
           },
         ],

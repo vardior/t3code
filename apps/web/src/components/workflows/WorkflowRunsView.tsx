@@ -89,9 +89,9 @@ const TABS: ReadonlyArray<{ readonly value: WorkflowListTab; readonly label: str
   { value: "all", label: msg({ context: "tab: every workflow run" })`All` },
 ];
 const NOTHING: Record<WorkflowListTab, string> = {
-  "needs-you": msg`Nothing waits on you.`,
-  running: msg`Nothing is running.`,
-  all: msg`No runs yet.`,
+  "needs-you": msg("Nothing waits on you."),
+  running: msg("Nothing is running."),
+  all: msg("No runs yet."),
 };
 
 export function WorkflowsEmpty({

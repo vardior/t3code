@@ -387,8 +387,8 @@ export function threadListV2RowAccessibilityLabel(
     input.title,
     meta,
     input.providerNameLabel,
-    input.hasQueuedMessages ? resolve(msg`messages queued to send`) : null,
-    input.regeneratingTitle ? resolve(msg`regenerating title`) : null,
+    input.hasQueuedMessages ? resolve(msg("messages queued to send")) : null,
+    input.regeneratingTitle ? resolve(msg("regenerating title")) : null,
   ]
     .filter((part) => part !== null)
     .join(", ");

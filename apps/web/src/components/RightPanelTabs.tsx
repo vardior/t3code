@@ -210,15 +210,15 @@ function shouldOpenDefaultBrowserProfileFromMenuClick(pointerType: string | unde
 }
 
 const SURFACE_DISABLED_REASONS = {
-  browser: msg`Browser previews are only available in the T3 Code desktop app.`,
-  terminal: msg`Terminal surfaces are only available from a project thread.`,
-  files: msg`Files are only available when a project is open.`,
-  diff: msg`Diff is only available for server threads in Git repositories.`,
-  pullRequest: msg`This thread's branch has no pull request yet.`,
-  pullRequests: msg`This thread has no linked items.`,
-  openItems: msg`Open items are only available for server threads.`,
-  device: msg`Devices are only available from a thread.`,
-  sideChat: msg`Side chats start after the first message.`,
+  browser: msg("Browser previews are only available in the T3 Code desktop app."),
+  terminal: msg("Terminal surfaces are only available from a project thread."),
+  files: msg("Files are only available when a project is open."),
+  diff: msg("Diff is only available for server threads in Git repositories."),
+  pullRequest: msg("This thread's branch has no pull request yet."),
+  pullRequests: msg("This thread has no linked items."),
+  openItems: msg("Open items are only available for server threads."),
+  device: msg("Devices are only available from a thread."),
+  sideChat: msg("Side chats start after the first message."),
 } as const;
 
 // Closed keepMounted popups must stop blocking shortcuts once their exit transition ends.
@@ -237,15 +237,15 @@ const LAUNCHER_SHORTCUT_BLOCKING_LAYERS = [
   .join(",");
 
 const SURFACE_UNAVAILABLE_HINTS = {
-  browser: msg`Only available in the desktop app.`,
-  terminal: msg`Available when a project is open.`,
-  files: msg`Available when a project is open.`,
-  diff: msg`Available for Git repositories.`,
-  pullRequest: msg`No pull request on this branch yet.`,
-  pullRequests: msg`No linked items available.`,
-  openItems: msg`Available for server threads.`,
-  device: msg`Available from a thread.`,
-  sideChat: msg`Available after the first message.`,
+  browser: msg("Only available in the desktop app."),
+  terminal: msg("Available when a project is open."),
+  files: msg("Available when a project is open."),
+  diff: msg("Available for Git repositories."),
+  pullRequest: msg("No pull request on this branch yet."),
+  pullRequests: msg("No linked items available."),
+  openItems: msg("Available for server threads."),
+  device: msg("Available from a thread."),
+  sideChat: msg("Available after the first message."),
 } as const;
 
 type TabContextMenuAction =
@@ -289,7 +289,7 @@ function tabMuteMenuItem(
 ): { label: string; disabled: boolean } {
   const muted = input.overlay?.audioMuted ?? false;
   return {
-    label: muted ? resolve(msg`Unmute tab`) : resolve(msg`Mute tab`),
+    label: muted ? resolve(msg("Unmute tab")) : resolve(msg("Mute tab")),
     disabled: input.overlay === null || !input.canResolveRuntimeTabId,
   };
 }
@@ -385,7 +385,7 @@ function RightPanelEmptyState(props: {
 
   const actions = [
     {
-      label: msg`Browser`,
+      label: msg("Browser"),
       icon: Globe2,
       shortcut: "B",
       available: props.browserAvailable,
@@ -393,7 +393,7 @@ function RightPanelEmptyState(props: {
       onClick: props.onAddBrowser,
     },
     {
-      label: msg`Terminal`,
+      label: msg("Terminal"),
       icon: TerminalSquare,
       shortcut: "T",
       available: props.terminalAvailable,
@@ -401,7 +401,7 @@ function RightPanelEmptyState(props: {
       onClick: props.onAddTerminal,
     },
     {
-      label: msg`Files`,
+      label: msg("Files"),
       icon: Files,
       shortcut: "F",
       available: props.filesAvailable,
@@ -409,7 +409,7 @@ function RightPanelEmptyState(props: {
       onClick: props.onAddFiles,
     },
     {
-      label: msg`Diff`,
+      label: msg("Diff"),
       icon: FileDiff,
       shortcut: "D",
       available: props.diffAvailable,
@@ -417,7 +417,7 @@ function RightPanelEmptyState(props: {
       onClick: props.onAddDiff,
     },
     {
-      label: msg`Pull request`,
+      label: msg("Pull request"),
       icon: PullRequestGlyph.pullRequest,
       shortcut: "P",
       available: props.pullRequestAvailable,
@@ -425,7 +425,7 @@ function RightPanelEmptyState(props: {
       onClick: props.onAddPullRequest,
     },
     {
-      label: msg`Linked items`,
+      label: msg("Linked items"),
       icon: PullRequestGlyph.link,
       shortcut: "L",
       available: props.pullRequestsAvailable,
@@ -433,7 +433,7 @@ function RightPanelEmptyState(props: {
       onClick: props.onAddPullRequests,
     },
     {
-      label: msg`Open items`,
+      label: msg("Open items"),
       icon: ListTodo,
       shortcut: "O",
       available: props.openItemsAvailable,
@@ -441,8 +441,8 @@ function RightPanelEmptyState(props: {
       onClick: props.onAddOpenItems,
     },
     {
-      label: msg`Device`,
-      description: msg`Watch an iOS Simulator or Android Emulator.`,
+      label: msg("Device"),
+      description: msg("Watch an iOS Simulator or Android Emulator."),
       icon: Smartphone,
       shortcut: "M",
       available: props.deviceAvailable,
@@ -452,8 +452,8 @@ function RightPanelEmptyState(props: {
     ...(props.onAddSideChat
       ? [
           {
-            label: msg`Side chat`,
-            description: msg`Ask a side question while this thread keeps working.`,
+            label: msg("Side chat"),
+            description: msg("Ask a side question while this thread keeps working."),
             icon: MessagesSquare,
             shortcut: "S",
             available: props.sideChatAvailable && !props.sideChatDisabledReason,
@@ -636,9 +636,9 @@ function surfaceTitle(
 ): string {
   switch (surface.kind) {
     case "diff":
-      return resolve(msg`Diff`);
+      return resolve(msg("Diff"));
     case "files":
-      return resolve(msg`Files`);
+      return resolve(msg("Files"));
     case "file":
       return surface.relativePath.slice(
         Math.max(surface.relativePath.lastIndexOf("/"), surface.relativePath.lastIndexOf("\\")) + 1,
@@ -651,29 +651,29 @@ function surfaceTitle(
     case "pull-request":
       return `#${surface.number}`;
     case "pull-requests":
-      return resolve(msg`Linked items`);
+      return resolve(msg("Linked items"));
     case "issue":
       // A git host numbers its issues; a tracker with keys of its own, such as Linear, names them.
       return /^\d+$/.test(surface.key) ? `#${surface.key}` : surface.key;
     case "open-items":
-      return resolve(msg`Open items`);
+      return resolve(msg("Open items"));
     case "device":
-      return surface.title ?? surface.target?.name ?? resolve(msg`Device`);
+      return surface.title ?? surface.target?.name ?? resolve(msg("Device"));
     case "thread":
       // Until the thread's own title loads.
-      return resolve(msg`Thread`);
+      return resolve(msg("Thread"));
     case "workflow-run":
       return surface.title;
     case "linked-thread":
       return linkedThreadTitle(surface, resolve(msg`Thread on ${{ label: surface.label }}`));
     case "preview": {
       const snapshot = surface.resourceId ? sessions[surface.resourceId] : null;
-      if (!snapshot || snapshot.navStatus._tag === "Idle") return resolve(msg`Browser`);
+      if (!snapshot || snapshot.navStatus._tag === "Idle") return resolve(msg("Browser"));
       if (snapshot.navStatus.title.trim().length > 0) return snapshot.navStatus.title;
       try {
-        return new URL(snapshot.navStatus.url).host || resolve(msg`Browser`);
+        return new URL(snapshot.navStatus.url).host || resolve(msg("Browser"));
       } catch {
-        return resolve(msg`Browser`);
+        return resolve(msg("Browser"));
       }
     }
   }
@@ -776,8 +776,8 @@ function SurfaceIcon({
 }
 
 const SIDE_CHAT_STATE_LABELS = {
-  "needs approval": msg`needs approval`,
-  "needs input": msg`needs input`,
+  "needs approval": msg("needs approval"),
+  "needs input": msg("needs input"),
   running: msg({ context: "side chat status" })`running`,
 } as const;
 
@@ -1300,7 +1300,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
 
   const addSurfaceActions = [
     {
-      label: msg`Browser`,
+      label: msg("Browser"),
       icon: Globe2,
       shortcut: "B",
       available: props.browserAvailable,
@@ -1308,7 +1308,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       onClick: props.onAddBrowser,
     },
     {
-      label: msg`Terminal`,
+      label: msg("Terminal"),
       icon: TerminalSquare,
       shortcut: "T",
       available: props.terminalAvailable,
@@ -1316,7 +1316,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       onClick: props.onAddTerminal,
     },
     {
-      label: msg`Files`,
+      label: msg("Files"),
       icon: Files,
       shortcut: "F",
       available: props.filesAvailable,
@@ -1324,7 +1324,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       onClick: props.onAddFiles,
     },
     {
-      label: msg`Diff`,
+      label: msg("Diff"),
       icon: FileDiff,
       shortcut: "D",
       available: props.diffAvailable,
@@ -1332,7 +1332,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       onClick: props.onAddDiff,
     },
     {
-      label: msg`Pull request`,
+      label: msg("Pull request"),
       icon: PullRequestGlyph.pullRequest,
       shortcut: "P",
       available: props.pullRequestAvailable,
@@ -1340,7 +1340,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       onClick: props.onAddPullRequest,
     },
     {
-      label: msg`Linked items`,
+      label: msg("Linked items"),
       icon: PullRequestGlyph.link,
       shortcut: "L",
       available: props.pullRequestsAvailable,
@@ -1348,7 +1348,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       onClick: props.onAddPullRequests,
     },
     {
-      label: msg`Open items`,
+      label: msg("Open items"),
       icon: ListTodo,
       shortcut: "O",
       available: props.openItemsAvailable,
@@ -1356,7 +1356,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       onClick: props.onAddOpenItems,
     },
     {
-      label: msg`Device`,
+      label: msg("Device"),
       icon: Smartphone,
       shortcut: "M",
       available: props.deviceAvailable,
@@ -1366,7 +1366,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     ...(props.onAddSideChat
       ? [
           {
-            label: msg`Side chat`,
+            label: msg("Side chat"),
             icon: MessagesSquare,
             shortcut: "S",
             available: props.sideChatAvailable === true && !props.sideChatDisabledReason,

@@ -172,9 +172,9 @@ const WEEKDAY_SHORT = [
 const NEW_THREAD_DESTINATION = " new-thread";
 
 const WORKSPACE_MODE_LABELS: Record<WorkspaceMode, string> = {
-  worktree: msg`Create a new worktree`,
-  root: msg`Use the project checkout`,
-  existing_worktree: msg`Use a specific checkout`,
+  worktree: msg("Create a new worktree"),
+  root: msg("Use the project checkout"),
+  existing_worktree: msg("Use a specific checkout"),
 };
 
 const SCOPE_SUMMARY_TEMPLATES: Record<string, (values: { environments: string }) => string | Msg> =
@@ -348,15 +348,15 @@ function Field({
 
 /** formatRelativeTime handles only the past; upcoming runs need future labels. */
 function relativeLabel(value: string | null, nowMs: number, resolve: MessageResolver = m): string {
-  if (!value) return resolve(msg`Not scheduled`);
+  if (!value) return resolve(msg("Not scheduled"));
   const diffMs = new Date(value).getTime() - nowMs;
   if (diffMs <= 0) {
     const relative = formatRelativeTime(value, nowMs, resolve);
-    if (!relative) return resolve(msg`Not scheduled`);
+    if (!relative) return resolve(msg("Not scheduled"));
     return relative.label;
   }
   const minutes = Math.ceil(diffMs / 60_000);
-  if (minutes < 2) return resolve(msg`in under a minute`);
+  if (minutes < 2) return resolve(msg("in under a minute"));
   if (minutes < 60) return resolve(msg`in ${{ minutes }}m`);
   const hours = Math.round(minutes / 60);
   if (hours < 24) return resolve(msg`in ${{ hours }}h`);
@@ -386,9 +386,9 @@ function deliveryOutcomeVariant(outcome: string) {
 }
 
 const RUN_STATUS_LABELS: Record<ScheduledTask["lastRunStatus"], string | Msg> = {
-  never: msg`Never run`,
+  never: msg("Never run"),
   running: msg({ context: "scheduled task run status" })`Running`,
-  succeeded: msg`Succeeded`,
+  succeeded: msg("Succeeded"),
   failed: msg({ context: "scheduled task run status" })`Failed`,
 };
 
@@ -1197,8 +1197,8 @@ function WebhookEndpointField({
   const { copyToClipboard, isCopied } = useCopyToClipboard({
     target: {
       target: "webhook URL",
-      unavailableMessage: msg`Clipboard API is unavailable while copying webhook URL.`,
-      failureMessage: msg`Failed to copy webhook URL to the clipboard.`,
+      unavailableMessage: msg("Clipboard API is unavailable while copying webhook URL."),
+      failureMessage: msg("Failed to copy webhook URL to the clipboard."),
     },
   });
   const rotate = useAtomCommand(serverEnvironment.rotateScheduledTaskWebhookToken, {
@@ -1321,9 +1321,9 @@ function ScheduledTaskEditorDialog({
 }
 
 const THREAD_MODE_LABELS: Record<ScheduledTaskThreadMode, string> = {
-  new_thread: msg`New thread each run`,
-  continue: msg`One thread, continuing the conversation`,
-  fresh_session: msg`One thread, fresh session each run`,
+  new_thread: msg("New thread each run"),
+  continue: msg("One thread, continuing the conversation"),
+  fresh_session: msg("One thread, fresh session each run"),
 };
 
 function useScheduledTaskThread(environmentId: EnvironmentId, threadId: ThreadId | null) {

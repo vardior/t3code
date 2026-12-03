@@ -1596,7 +1596,7 @@ export function PullRequestsPage() {
             },
           )} link`,
         ),
-        description: thrownErrorMessage(error, m) ?? m(msg`An error occurred.`),
+        description: thrownErrorMessage(error, m) ?? m(msg("An error occurred.")),
       });
     });
   });

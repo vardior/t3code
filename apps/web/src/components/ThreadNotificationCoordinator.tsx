@@ -177,16 +177,16 @@ export function startThreadNotifications(
     const active = activeThread();
     const title =
       kind === "completion"
-        ? m(msg`Thread completed`)
+        ? m(msg("Thread completed"))
         : status === "approval"
-          ? m(msg`Approval needed`)
+          ? m(msg("Approval needed"))
           : status === "limited"
-            ? m(msg`Usage limit reached`)
+            ? m(msg("Usage limit reached"))
             : status === "failed"
-              ? m(msg`Thread failed`)
+              ? m(msg("Thread failed"))
               : status === "request"
-                ? m(msg`Guest request`)
-                : m(msg`Input needed`);
+                ? m(msg("Guest request"))
+                : m(msg("Input needed"));
     if (hasNotificationSound(mode)) {
       void playNotificationSound(kind, () =>
         hasNotificationSound(getClientSettings().notificationMode),
@@ -221,7 +221,7 @@ export function startThreadNotifications(
             ),
         },
         actionProps: {
-          children: destination.to === "/bots" ? m(msg`Open bot`) : m(msg`Open thread`),
+          children: destination.to === "/bots" ? m(msg("Open bot")) : m(msg("Open thread")),
           onClick: () => {
             toastManager.close(toastId);
             void router.navigate(destination);

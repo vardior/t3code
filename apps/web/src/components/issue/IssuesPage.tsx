@@ -138,13 +138,13 @@ const STATE_TABS = [
 
 const INVOLVEMENT_TABS = [
   { value: "all", label: msg({ context: "issue filter" })`Everyone`, Icon: UsersIcon },
-  { value: "assigned", label: msg`Assigned to me`, Icon: UserCheckIcon },
-  { value: "authored", label: msg`Opened by me`, Icon: PenLineIcon },
-  { value: "mentioned", label: msg`Mentioning me`, Icon: AtSignIcon },
+  { value: "assigned", label: msg("Assigned to me"), Icon: UserCheckIcon },
+  { value: "authored", label: msg("Opened by me"), Icon: PenLineIcon },
+  { value: "mentioned", label: msg("Mentioning me"), Icon: AtSignIcon },
 ] as const satisfies ReadonlyArray<Unresolved<PullRequestFilterOption<IssueInvolvement>>>;
 
 const SORT_OPTIONS = [
-  { value: "updated", label: msg`Recently updated`, Icon: ClockIcon },
+  { value: "updated", label: msg("Recently updated"), Icon: ClockIcon },
   {
     value: "created",
     label: msg({ context: "sort order" })`Newest`,
@@ -201,7 +201,7 @@ function hostOptionsFor(
         : {
             unavailable:
               tracker.detail === null
-                ? resolve(msg`Unavailable`)
+                ? resolve(msg("Unavailable"))
                 : issueTrackerDetailText(tracker.detail, resolve),
           }),
     })),
@@ -278,12 +278,12 @@ export function IssuesPage() {
   const loadPage = useAtomCommand(issueEnvironment.listPage, { reportFailure: false });
   const readPage = async (environmentId: EnvironmentId, cursors: IssueListCursors) => {
     const input = targets.find((target) => target.environmentId === environmentId)?.input;
-    if (!input) return { failure: m(msg`The next page failed.`) };
+    if (!input) return { failure: m(msg("The next page failed.")) };
     const result = await loadPage({ environmentId, input: { ...input, cursors } });
     if (result._tag !== "Failure") return result.value;
     const failure = squashAtomCommandFailure(result);
     return {
-      failure: failure instanceof Error ? failure.message : m(msg`The next page failed.`),
+      failure: failure instanceof Error ? failure.message : m(msg("The next page failed.")),
     };
   };
   const [rereadPages] = useState(createIssuePageRereader);

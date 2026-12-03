@@ -99,7 +99,7 @@ const updateEnvironmentPreference = Effect.fn("updateEnvironmentPreference")(fun
   if (Exit.isSuccess(exit)) return exit.value;
   return yield* toCloudEnvironmentLinkError(
     Cause.squash(exit.cause),
-    resolveMessage(msg`Could not update the environment's Live Activity preference.`),
+    resolveMessage(msg("Could not update the environment's Live Activity preference.")),
   );
 });
 
@@ -116,7 +116,7 @@ const linkEnvironmentWithPreference = Effect.fn("linkEnvironmentWithPreference")
   if (Exit.isSuccess(exit)) return;
   return yield* toCloudEnvironmentLinkError(
     Cause.squash(exit.cause),
-    resolveMessage(msg`Could not configure environment relay access.`),
+    resolveMessage(msg("Could not configure environment relay access.")),
   );
 });
 

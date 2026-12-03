@@ -933,8 +933,8 @@ function checkThreadOperations(
   if (canOperateThreads(threads, triage)) return true;
   toastManager.add({
     type: "error",
-    title: m(msg`Thread action unavailable`),
-    description: m(msg`This connection cannot change one or more selected threads.`),
+    title: m(msg("Thread action unavailable")),
+    description: m(msg("This connection cannot change one or more selected threads.")),
   });
   return false;
 }
@@ -1029,8 +1029,8 @@ export default function Sidebar({
   const { copyToClipboard: copyBranchToClipboard } = useCopyToClipboard<{ branch: string }>({
     target: {
       target: "branch name",
-      unavailableMessage: msg`Clipboard API is unavailable while copying branch name.`,
-      failureMessage: msg`Failed to copy branch name to the clipboard.`,
+      unavailableMessage: msg("Clipboard API is unavailable while copying branch name."),
+      failureMessage: msg("Failed to copy branch name to the clipboard."),
     },
     onError: (error) => {
       toastManager.add(

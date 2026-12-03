@@ -121,9 +121,9 @@ function weekdayLabel(index: number, locale: string): string {
 }
 
 const THREAD_MODE_LABELS: Record<ScheduledTaskThreadMode, string> = {
-  new_thread: msg`New thread each run`,
-  continue: msg`One thread, same conversation`,
-  fresh_session: msg`One thread, fresh session`,
+  new_thread: msg("New thread each run"),
+  continue: msg("One thread, same conversation"),
+  fresh_session: msg("One thread, fresh session"),
 };
 
 export function describeSchedule(
@@ -132,7 +132,7 @@ export function describeSchedule(
   resolve: MessageResolver,
   locale: string,
 ): string {
-  if (task.schedule.type === "webhook") return resolve(msg`On webhook`);
+  if (task.schedule.type === "webhook") return resolve(msg("On webhook"));
   if (task.schedule.type === "once") {
     const runAt = new Date(task.schedule.runAt);
     return resolve(
@@ -143,7 +143,7 @@ export function describeSchedule(
     return formatScheduledTaskInterval(task.schedule.everyMs, resolve);
   const days = task.schedule.weekdays?.length
     ? repeatLabel(task.schedule.weekdays, resolve, locale)
-    : resolve(msg`Every day`);
+    : resolve(msg("Every day"));
   const zone = scheduleTimeZoneLabel(timeZone, task.nextRunAt);
   const time = formatTime(task.schedule.timeOfDay);
   return zone === undefined
@@ -194,12 +194,12 @@ function repeatLabel(
   locale: string,
 ): string {
   const days = new Set(weekdays);
-  if (days.size === 7) return resolve(msg`Every day`);
-  if (isWeekdays(weekdays)) return resolve(msg`Weekdays`);
+  if (days.size === 7) return resolve(msg("Every day"));
+  if (isWeekdays(weekdays)) return resolve(msg("Weekdays"));
   return (
     DAYS.filter((day) => days.has(day.index))
       .map((day) => weekdayLabel(day.index, locale))
-      .join(", ") || resolve(msg`Choose days`)
+      .join(", ") || resolve(msg("Choose days"))
   );
 }
 
