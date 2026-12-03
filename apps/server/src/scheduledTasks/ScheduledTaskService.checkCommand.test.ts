@@ -311,13 +311,15 @@ it.effect("an approval-required task fails without executing its check", () =>
   }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
 );
 
-const heldCheckSpawner = (entered: Deferred.Deferred<void>, release: Deferred.Deferred<void>) =>
-  ChildProcessSpawner.make(() =>
+const heldCheckSpawner = (entered: Deferred.Deferred<void>, release: Deferred.Deferred<void>) => {
+  const exitCode = Deferred.await(release).pipe(Effect.as(ChildProcessSpawner.ExitCode(0)));
+  return ChildProcessSpawner.make(() =>
     Deferred.succeed(entered, undefined).pipe(
       Effect.as(
         ChildProcessSpawner.makeHandle({
           pid: ChildProcessSpawner.ProcessId(1),
-          exitCode: Deferred.await(release).pipe(Effect.as(ChildProcessSpawner.ExitCode(0))),
+          exitCode,
+          exitStatus: Effect.map(exitCode, (code) => ({ _tag: "Exited", code })),
           isRunning: Effect.succeed(true),
           kill: () => Effect.void,
           unref: Effect.succeed(Effect.void),
@@ -331,6 +333,7 @@ const heldCheckSpawner = (entered: Deferred.Deferred<void>, release: Deferred.De
       ),
     ),
   );
+};
 
 it.effect(
   "due tasks dispatch independently while a check is held, without overlapping the held task",
