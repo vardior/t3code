@@ -9,7 +9,10 @@ import {
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 
-import { buildThreadFeed, type ThreadFeedEntry } from "../../lib/threadActivity";
+import {
+  buildThreadFeed,
+  type ThreadFeedEntry,
+} from "@t3tools/client-runtime/work-log/thread-feed";
 import { createBotFeedFilter } from "./botFeed";
 
 const at = "2026-10-07T10:00:00.000Z";

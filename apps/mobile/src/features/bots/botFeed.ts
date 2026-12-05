@@ -5,7 +5,7 @@ import {
   isLinkRequestActivityGroup,
   isSecretRequestActivityGroup,
   type ThreadFeedEntry,
-} from "../../lib/threadActivity";
+} from "@t3tools/client-runtime/work-log/thread-feed";
 import { botMarkdownThreadLinks } from "./botChat.logic";
 
 type MessageEntry = Extract<ThreadFeedEntry, { readonly type: "message" }>;

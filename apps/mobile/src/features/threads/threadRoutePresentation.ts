@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { ThreadFeedEntry } from "../../lib/threadActivity";
+import type { ThreadFeedEntry } from "@t3tools/client-runtime/work-log/thread-feed";
 
 export interface ThreadRoutePresentation {
   readonly header: ReactNode;

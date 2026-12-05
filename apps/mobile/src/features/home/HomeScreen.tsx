@@ -99,6 +99,12 @@ import {
   THREAD_LIST_V2_SETTLED_PAGE_COUNT,
   type ThreadListV2ListItem,
 } from "../threads/threadListV2";
+import {
+  insertThreadListShelfSpacer,
+  ThreadListV2ShelfSpacer,
+  useThreadListShelfAnchor,
+  type ThreadListV2ShelfSpacerItem,
+} from "../threads/thread-list-shelf-anchor";
 import { useThreadListV2ShelfPreferences } from "../threads/use-thread-list-v2-shelf-preferences";
 import type { HomeListFilterMenuEnvironment } from "./home-list-filter-menu";
 import {
@@ -123,7 +129,7 @@ import { HomeMorningCards } from "./HomeMorningCard";
 import { useHomeBots } from "./useHomeBots";
 import { deriveHomeEmptyState } from "./home-empty-state";
 
-type HomeListItem =
+type HomeContentItem =
   | ThreadListV2ListItem
   | {
       readonly type: "bot";
@@ -132,11 +138,13 @@ type HomeListItem =
       readonly now: number;
     };
 
+type HomeListItem = HomeContentItem | ThreadListV2ShelfSpacerItem;
+
 function homeListItems(
   items: ReadonlyArray<ThreadListV2ListItem>,
   entries: ReturnType<typeof mainViewEntries>,
   now: number,
-): ReadonlyArray<HomeListItem> {
+): ReadonlyArray<HomeContentItem> {
   const pinnedAndActive = new Map<
     EnvironmentThreadShell,
     Extract<ThreadListV2ListItem, { type: "v2-thread" }>
@@ -149,7 +157,7 @@ function homeListItems(
     else break;
     shelfStart++;
   }
-  const activityRows = entries.flatMap((entry): HomeListItem[] => {
+  const activityRows = entries.flatMap((entry): HomeContentItem[] => {
     if (entry.kind === "bot") {
       return [{ type: "bot", key: `bot:${entry.environmentId}:${entry.bot.id}`, entry, now }];
     }
@@ -170,6 +178,7 @@ function homeListItems(
 }
 
 function homeListItemsAreEqual(previous: HomeListItem, item: HomeListItem): boolean {
+  if (item.type === "v2-shelf-spacer") return previous.type === "v2-shelf-spacer";
   if (item.type === "bot") {
     return (
       previous.type === "bot" &&
@@ -179,7 +188,11 @@ function homeListItemsAreEqual(previous: HomeListItem, item: HomeListItem): bool
       previous.now === item.now
     );
   }
-  return previous.type !== "bot" && threadListV2ListItemsAreEqual(previous, item);
+  return (
+    previous.type !== "bot" &&
+    previous.type !== "v2-shelf-spacer" &&
+    threadListV2ListItemsAreEqual(previous, item)
+  );
 }
 
 interface HomeScreenProps {
@@ -235,6 +248,7 @@ interface HomeScreenProps {
 }
 
 const ESTIMATED_THREAD_LIST_V2_ROW_HEIGHT = 72;
+
 // Rows away from the viewport skip their swipe actions (see
 // swipe-row-activation), so render further ahead: a fast fling then reaches
 // rows that are already built instead of rows still being rebuilt.
@@ -562,14 +576,38 @@ export function HomeScreen(props: HomeScreenProps) {
     }
     onSelectThread(thread);
   };
+  const spacedListItems = insertThreadListShelfSpacer(listItems);
+  const hasAnyThreads =
+    threads.some((thread) => thread.archivedAt === null) ||
+    props.pendingTasks.length > 0 ||
+    threadListV2Layout.settledCount > 0;
+  const hasBots = bots.length > 0 || homeBots.errors.length > 0;
+  const listPaddingBottom = Math.max(
+    props.noticeClearance,
+    Platform.OS === "ios"
+      ? iosBottomClearance
+      : (workspace?.bottomClearance ?? Math.max(insets.bottom, 16) + fabClearance),
+  );
+  const shelfAnchor = useThreadListShelfAnchor({
+    listRef,
+    listMounted:
+      (hasAnyThreads || hasBots) && (Platform.OS !== "android" || listItems.length > 0 || hasBots),
+    estimatedItemSize: ESTIMATED_THREAD_LIST_V2_ROW_HEIGHT,
+    nativeTopInset: Platform.OS === "ios" ? contentTopInset : 0,
+    paddingBottom: listPaddingBottom,
+    hasShelves: spacedListItems !== listItems,
+  });
   const jumpItems = mainView ? listItems.filter((item) => item.type !== "bot") : threadListV2Items;
   useThreadJumpShortcuts(jumpItems, selectThread, props.onSelectPendingTask);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the list's visible range after commit to enable swipe gestures on those rows
   useEffect(() => {
-    if (swipeEnabled) activateVisibleRows(listItems);
-  }, [activateVisibleRows, swipeEnabled, listItems]);
+    if (swipeEnabled) activateVisibleRows(spacedListItems);
+  }, [activateVisibleRows, swipeEnabled, spacedListItems]);
 
   const renderV2Item = ({ item }: { readonly item: HomeListItem }) => {
+    if (item.type === "v2-shelf-spacer") {
+      return <ThreadListV2ShelfSpacer store={shelfAnchor.store} />;
+    }
     if (item.type === "bot") {
       const { environmentId } = item.entry;
       const refresh = refreshBotByEnvironment.get(environmentId);
@@ -628,6 +666,7 @@ export function HomeScreen(props: HomeScreenProps) {
           disabled={item.disabled}
           expanded={item.expanded}
           onToggle={toggleWorkingShelf}
+          pane={sidebarSurface ? "sidebar" : "screen"}
         />
       );
     }
@@ -638,6 +677,7 @@ export function HomeScreen(props: HomeScreenProps) {
           disabled={item.disabled}
           expanded={item.expanded}
           onToggle={toggleSnoozedShelf}
+          pane={sidebarSurface ? "sidebar" : "screen"}
         />
       );
     }
@@ -648,6 +688,7 @@ export function HomeScreen(props: HomeScreenProps) {
           disabled={item.disabled}
           expanded={item.expanded}
           onToggle={toggleSettledShelf}
+          pane={sidebarSurface ? "sidebar" : "screen"}
         />
       );
     }
@@ -758,10 +799,6 @@ export function HomeScreen(props: HomeScreenProps) {
     rowLayout,
   };
 
-  const hasAnyThreads =
-    threads.some((thread) => thread.archivedAt === null) ||
-    props.pendingTasks.length > 0 ||
-    threadListV2Layout.settledCount > 0;
   // A hidden list gets no layout, so it never reports its rows as laid out.
   const hasRowsToLayOut = props.visible && listItems.length > 0;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- holds the native launch splash, which is outside React, until the rows are gone or this list unmounts; a layout effect runs before the splash hides in this commit
@@ -775,7 +812,7 @@ export function HomeScreen(props: HomeScreenProps) {
         "this environment");
   const emptyState = deriveHomeEmptyState(props.catalogState, props.projects.length, m);
 
-  if (!hasAnyThreads && bots.length === 0 && homeBots.errors.length === 0) {
+  if (!hasAnyThreads && !hasBots) {
     return (
       <View className={containerClassName}>
         <ScreenContent surface={sidebarSurface ? "drawer" : "screen"}>
@@ -905,12 +942,7 @@ export function HomeScreen(props: HomeScreenProps) {
       />
     );
 
-  if (
-    Platform.OS === "android" &&
-    listItems.length === 0 &&
-    bots.length === 0 &&
-    homeBots.errors.length === 0
-  ) {
+  if (Platform.OS === "android" && listItems.length === 0 && !hasBots) {
     return (
       <ScreenContent surface="screen">
         <View
@@ -932,18 +964,22 @@ export function HomeScreen(props: HomeScreenProps) {
               <AnimatedLegendList
                 itemLayoutAnimation={THREAD_LIST_ROW_LAYOUT}
                 ref={listRef}
+                onLayout={shelfAnchor.sync}
                 onLoad={() => {
                   settleLaunchSplashHomeRows();
-                  activateVisibleRows(listItems);
+                  shelfAnchor.sync();
+                  activateVisibleRows(spacedListItems);
                 }}
                 onTouchStart={(event) => trackListTouches(event, true)}
                 onTouchEnd={(event) => trackListTouches(event, false)}
                 onTouchCancel={(event) => trackListTouches(event, false)}
                 renderScrollComponent={Platform.OS === "ios" ? renderHomeScrollView : undefined}
-                data={listItems}
+                data={spacedListItems}
                 renderItem={renderV2Item}
                 keyExtractor={v2KeyExtractor}
-                getItemType={(item) => item.type}
+                getItemType={(item) =>
+                  item.type === "v2-thread" ? `v2-thread:${item.item.variant}` : item.type
+                }
                 itemsAreEqual={homeListItemsAreEqual}
                 estimatedItemSize={ESTIMATED_THREAD_LIST_V2_ROW_HEIGHT}
                 drawDistance={THREAD_LIST_V2_DRAW_DISTANCE}
@@ -955,6 +991,7 @@ export function HomeScreen(props: HomeScreenProps) {
                 ListFooterComponent={
                   settledShelfExpanded && threadListV2Layout.hiddenSettledCount > 0 ? (
                     <ThreadListV2ShowMoreRow
+                      pane={sidebarSurface ? "sidebar" : "screen"}
                       hiddenCount={threadListV2Layout.hiddenSettledCount}
                       {...(olderSettledShelf.loading
                         ? { state: "loading" as const }
@@ -983,14 +1020,7 @@ export function HomeScreen(props: HomeScreenProps) {
                     (contentSideInsets?.left ?? 0) + (sidebarSurface ? 8 : 0) + androidListGutter,
                   paddingRight:
                     (contentSideInsets?.right ?? 0) + (sidebarSurface ? 8 : 0) + androidListGutter,
-                  paddingBottom: Math.max(
-                    props.noticeClearance,
-                    Platform.OS === "ios"
-                      ? iosBottomClearance
-                      : (workspace?.bottomClearance ??
-                          Math.max(insets.bottom, 16) +
-                            (Platform.OS === "android" ? fabClearance : 88)),
-                  ),
+                  paddingBottom: listPaddingBottom,
                 }}
               />
             </GestureDetector>
