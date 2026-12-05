@@ -1003,7 +1003,7 @@ describe("V2 history materialization", () => {
   it.effect("pages adjacent conversations from a snapshot cursor anchored to filtered work", () =>
     Effect.gen(function* () {
       const projection = yield* setup;
-      const items = Array.from({ length: 61 }, (_, turn) => [
+      const items = Array.from({ length: 101 }, (_, turn) => [
         item(`user:${turn}`, turn * 3, `request ${turn}`, "user_message"),
         item(`reply:${turn}`, turn * 3 + 1, `reply ${turn}`),
         {
@@ -1019,10 +1019,14 @@ describe("V2 history materialization", () => {
       let cursor: string | null = encodeThreadHistoryCursor({
         snapshotSequence: snapshot.snapshotSequence,
         sourceThreadId: threadId,
-        sourceItemId: "tool:59",
+        sourceItemId: "tool:99",
         position: 2,
       });
-      for (const firstTurn of [40, 20, 0]) {
+      for (const [firstTurn, turnCount] of [
+        [60, 40],
+        [20, 40],
+        [0, 20],
+      ] as const) {
         assert.isNotNull(cursor);
         const page: OrchestrationV2ThreadHistoryPage = yield* projection.getThreadHistoryPage(
           threadId,
@@ -1032,7 +1036,7 @@ describe("V2 history materialization", () => {
         );
         assert.deepEqual(
           page.items.map((row) => row.sourceItemId),
-          Array.from({ length: 20 }, (_, offset) => [
+          Array.from({ length: turnCount }, (_, offset) => [
             `user:${firstTurn + offset}`,
             `reply:${firstTurn + offset}`,
           ]).flat(),
