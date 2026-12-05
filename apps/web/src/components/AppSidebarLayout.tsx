@@ -461,12 +461,19 @@ function AppSidebarLayoutContent({
     panelAnimationsActive,
   );
   const routePanelAnimationsActive = panelAnimationsActive && !panelAnimationsSuppressed;
-  const botsSidebarLocation = useLocation({ select: isBotsSidebarLocation });
-  const [backgroundBotsSidebar, setBackgroundBotsSidebar] = useState(botsSidebarLocation);
-  if (!isAppModalPage(pathname) && backgroundBotsSidebar !== botsSidebarLocation) {
-    setBackgroundBotsSidebar(botsSidebarLocation);
+  const sidebarLocation = useLocation({
+    select: (location) =>
+      isAppModalPage(location.pathname)
+        ? "modal"
+        : isBotsSidebarLocation(location)
+          ? "bots"
+          : "threads",
+  });
+  const [backgroundBotsSidebar, setBackgroundBotsSidebar] = useState(sidebarLocation === "bots");
+  const isOnBots = sidebarLocation === "modal" ? backgroundBotsSidebar : sidebarLocation === "bots";
+  if (sidebarLocation !== "modal" && backgroundBotsSidebar !== isOnBots) {
+    setBackgroundBotsSidebar(isOnBots);
   }
-  const isOnBots = isAppModalPage(pathname) ? backgroundBotsSidebar : botsSidebarLocation;
   const isMacosDesktop = isElectron && isMacPlatform(navigator.platform);
   const [sidebarWidth, setSidebarWidth] = useState(readInitialThreadSidebarWidth);
   // A clamped drag may not change width, so viewport changes need a separate subscription.
