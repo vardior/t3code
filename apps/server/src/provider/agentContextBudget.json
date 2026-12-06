@@ -1,5 +1,9 @@
 {
   "claudeSystemAppendBytes": 6348,
   "codexAdditionalContextBytes": 7936,
+<<<<<<< HEAD
   "mcpToolListJsonBytes": 66575
+=======
+  "mcpToolListJsonBytes": 63244
+>>>>>>> v0.1.15-nightly.20261206.5799
 }
