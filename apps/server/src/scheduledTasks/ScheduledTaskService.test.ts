@@ -819,6 +819,7 @@ it.effect("a fresh-session task launches one thread, then starts each later run 
 it.effect("a launch that fails because the project is gone records that reason", () =>
   Effect.gen(function* () {
     const layer = ScheduledTaskService.layer.pipe(
+      Layer.provide(NodeServices.layer),
       Layer.provide(
         Layer.mergeAll(
           ManagedPolicy.layerTest(),
