@@ -142,7 +142,6 @@ describe("routeAgentNotificationResponseOnce", () => {
     });
     expect(navigate).toHaveBeenCalledExactlyOnceWith("/bots/env%201/bot%2F1");
   });
-
 });
 
 describe("agentNotificationRouteForBots", () => {

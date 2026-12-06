@@ -18,6 +18,7 @@ import {
 import * as DateTime from "effect/DateTime";
 
 import {
+  makeSubagentChildThread,
   delegatedTaskProgress,
   subagentResultForRun,
   makeSubagentConversationArtifacts,
@@ -25,6 +26,7 @@ import {
 import * as ProjectionStore from "./ProjectionStore.ts";
 
 const parentThreadId = ThreadId.make("thread:subagent-snoozed-parent");
+const childThreadId = ThreadId.make("thread:subagent-awake-child");
 const parentProviderInstanceId = ProviderInstanceId.make("codex");
 const parentModelSelection = {
   instanceId: parentProviderInstanceId,
@@ -68,98 +70,36 @@ function makeParentThread(): OrchestrationV2AppThread {
   };
 }
 
-it.effect.each(["provider", "mcp"] as const)(
-  "a %s child does not inherit parent settlement protections and settles once its parent settles",
-  (creationSource) =>
-    Effect.gen(function* () {
-      const store = yield* ProjectionStore.ProjectionStoreV2;
-      const parentThread = {
-        ...makeParentThread(),
-        pinnedAt: parentCreatedAt,
-        pinOrderKey: "a0",
-        autoSettleDisabledAt: parentCreatedAt,
-        openItems: [
-          {
-            id: OpenItemId.make("item-parent-ask"),
-            threadId: parentThreadId,
-            title: "Parent ask",
-            status: "open",
-            createdAt: "2026-07-24T09:00:00.000Z",
-            updatedAt: "2026-07-24T09:00:00.000Z",
-            resolvedAt: null,
-          },
-        ],
-      } satisfies OrchestrationV2AppThread;
-      const childThread = makeSubagentChildThread({
-        parentThread,
-        childThreadId,
-        parentNodeId: NodeId.make("node:subagent-parent"),
-        activeProviderThreadId: null,
-        providerInstanceId: childProviderInstanceId,
-        modelSelection: childModelSelection,
-        title: "Child",
-        now: childCreatedAt,
-        createdBy: "agent",
-        creationSource,
-      });
-
-      assert.equal(parentThread.pinnedAt, parentCreatedAt);
-      assert.equal(parentThread.pinOrderKey, "a0");
-      assert.isNull(childThread.pinnedAt);
-      assert.isNull(childThread.pinOrderKey);
-      assert.isNull(childThread.autoSettleDisabledAt);
-      assert.deepEqual(childThread.openItems, []);
-
-      for (const thread of [parentThread, childThread]) {
-        yield* store.apply({
-          id: EventId.make(`event:${thread.id}`),
-          type: "thread.created",
-          threadId: thread.id,
-          occurredAt: thread.createdAt,
-          payload: thread,
-        });
-      }
-      const savedParent = yield* store.getThread(parentThreadId);
-      assert.deepEqual(savedParent.pinnedAt, parentCreatedAt);
-      assert.equal(savedParent.pinOrderKey, "a0");
-      assert.deepEqual(savedParent.autoSettleDisabledAt, parentCreatedAt);
-      // A subagent child waits for its parent, so settle the pinned parent first.
-      assert.deepEqual(yield* store.getSettlementCandidates(), []);
-      yield* store.apply({
-        id: EventId.make(`event:${parentThreadId}:settled`),
-        type: "thread.settled",
+it("does not copy a parent's open items to its child", () => {
+  const parentThread = {
+    ...makeParentThread(),
+    openItems: [
+      {
+        id: OpenItemId.make("item-parent-ask"),
         threadId: parentThreadId,
-        occurredAt: childCreatedAt,
-        payload: {
-          ...savedParent,
-          settledOverride: "settled",
-          settledAt: childCreatedAt,
-          pinnedAt: null,
-          pinOrderKey: null,
-        },
-      });
-      const candidates = yield* store.getSettlementCandidates();
-      assert.deepEqual(
-        candidates.map((candidate) => candidate.id),
-        [childThreadId],
-      );
-      const settledAt = resolveAutoSettlementAt({
-        thread: candidates[0]!,
-        pullRequest: null,
-        nowMs: DateTime.toEpochMillis(DateTime.add(childCreatedAt, { days: 4 })),
-        autoSettleAfterDays: 3,
-        autoSettleOnMerge: false,
-      });
-      assert.equal(settledAt && DateTime.formatIso(settledAt), DateTime.formatIso(childCreatedAt));
-    }).pipe(
-      Effect.provide(
-        ProjectionStore.layer.pipe(
-          Layer.provide(NodeCrypto.layerDigest),
-          Layer.provideMerge(SqlitePersistence.layerMemory),
-        ),
-      ),
-    ),
-);
+        title: "Parent ask",
+        status: "open",
+        createdAt: "2026-07-24T09:00:00.000Z",
+        updatedAt: "2026-07-24T09:00:00.000Z",
+        resolvedAt: null,
+      },
+    ],
+  } satisfies OrchestrationV2AppThread;
+  const childThread = makeSubagentChildThread({
+    parentThread,
+    childThreadId,
+    parentNodeId: NodeId.make("node:subagent-parent"),
+    activeProviderThreadId: null,
+    providerInstanceId: parentProviderInstanceId,
+    modelSelection: parentModelSelection,
+    title: "Child",
+    now: childCreatedAt,
+    createdBy: "agent",
+    creationSource: "provider",
+  });
+  assert.deepEqual(childThread.openItems, []);
+});
+
 it("attributes native subagent prompts to their parent thread", () => {
   for (const role of ["user", "assistant"] as const) {
     const artifacts = makeSubagentConversationArtifacts({

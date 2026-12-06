@@ -10195,7 +10195,6 @@
   "cf063d4a1ffd5c6e": "Este comentário deixa a mensagem longa demais para enviar. Encurte-o para salvar e fechar.",
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "Preview",
-  "11d80d67a8861a8c": "Beta",
   "72204cfcf2944f48": "Controle móvel dos seus ambientes de programação ativos",
   "4dff75c6cde64b6e": "T3 Code, Threads",
   "fef8fba3d31d6e90": ["Tentar enviar ", ["name"], " novamente"],
@@ -13584,5 +13583,7 @@
   "05c4bcdccf749ff4": [["environment"], " · Bots always notify"],
   "a65bc3cfdd1412e3": ["Paused with bot ", ["name"]],
   "7c7b35f036c3d073": ["Runs when ", ["command"], " prints"],
-  "f5fbf4303cbadcd9": "Nenhum item pendente."
+  "f5fbf4303cbadcd9": "Nenhum item pendente.",
+  "d7d74ac6a9f96f6a": "Parar",
+  "05a8008ad2cce956": "Interromper o trabalho"
 }

@@ -89,5 +89,4 @@ describe("navigationReleasesFollow", () => {
       navigationReleasesFollow({ source: "key", key: "PageUp", direction: "up" }, restoring),
     ).toBe(true);
   });
-
 });

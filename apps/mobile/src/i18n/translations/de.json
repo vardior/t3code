@@ -10235,7 +10235,6 @@
   "cf063d4a1ffd5c6e": "Durch diesen Kommentar wird die Nachricht zu lang zum Senden. Kürze ihn, um zu speichern und zu schließen.",
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "Vorschau",
-  "11d80d67a8861a8c": "Beta",
   "72204cfcf2944f48": "Mobile Steuerung für deine laufenden Coding-Umgebungen",
   "4dff75c6cde64b6e": "T3 Code, Threads",
   "fef8fba3d31d6e90": ["Hochladen von ", ["name"], " wiederholen"],
@@ -13634,5 +13633,7 @@
   "05c4bcdccf749ff4": [["environment"], " · Bots always notify"],
   "a65bc3cfdd1412e3": ["Paused with bot ", ["name"]],
   "7c7b35f036c3d073": ["Runs when ", ["command"], " prints"],
-  "f5fbf4303cbadcd9": "Keine offenen Punkte."
+  "f5fbf4303cbadcd9": "Keine offenen Punkte.",
+  "d7d74ac6a9f96f6a": "Stoppen",
+  "05a8008ad2cce956": "Arbeit stoppen"
 }

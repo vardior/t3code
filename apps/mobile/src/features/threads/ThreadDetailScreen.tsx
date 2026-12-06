@@ -865,8 +865,8 @@ function ThreadDetailBody(
           icon: "terminal",
           label: props.workingLabel,
           action: {
-            label: statusPending ? "Stopping..." : "Stop",
-            accessibilityLabel: "Stop working",
+            label: statusPending ? gt`Stopping…` : gt`Stop`,
+            accessibilityLabel: gt`Stop working`,
             disabled: !props.canOperateThread || statusPending,
             onPress: () => void runStatusAction("stop"),
           },
