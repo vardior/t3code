@@ -21,6 +21,7 @@ const serverAtoms = createServerEnvironmentAtoms(connectionAtomRuntime, {
   providerCatalogsOnDemand: true,
   providerCatalogDigests: true,
   providerStatusDeltas: true,
+  modelCapabilityProfiles: true,
   omitRefreshedProviders: true,
 });
 const botListAtom = Atom.family((environmentId: EnvironmentId) =>

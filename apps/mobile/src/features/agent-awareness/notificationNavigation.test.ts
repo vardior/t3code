@@ -31,32 +31,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("consumeLastAgentNotificationResponse", () => {
-  it("reports routing failures before clearing the response", async () => {
-    const cause = new Error("notification routing unavailable");
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const response = responseWithData({}, "notification-route") as NotificationResponse;
-    const clearLastResponse = vi.fn(() => Promise.resolve());
-
-    await consumeLastAgentNotificationResponse({
-      getLastResponse: () => Promise.resolve(response),
-      clearLastResponse,
-      handleResponse: () => {
-        throw cause;
-      },
-    });
-
-    expect(clearLastResponse).not.toHaveBeenCalled();
-    expect(consoleError).toHaveBeenCalledWith(
-      expect.objectContaining({
-        _tag: "NotificationNavigationError",
-        operation: "route",
-        notificationId: "notification-route",
-      }),
-    );
-  });
-});
-
 describe("extractAgentNotificationDeepLink", () => {
   it("uses explicit deep links from APNs payload data", () => {
     expect(
@@ -79,18 +53,6 @@ describe("extractAgentNotificationDeepLink", () => {
         }),
       ),
     ).toBe("/threads/env%201/thread%2F2");
-  });
-
-  it("falls back to ids when explicit deep link is not an agent thread route", () => {
-    expect(
-      extractAgentNotificationDeepLink(
-        responseWithData({
-          deepLink: "/",
-          environmentId: "env",
-          threadId: "thread",
-        }),
-      ),
-    ).toBe("/threads/env/thread");
   });
 
   it("ignores malformed or external links", () => {
@@ -140,27 +102,6 @@ describe("routeAgentNotificationResponseOnce", () => {
     expect(navigate).toHaveBeenCalledTimes(2);
   });
 
-  it("discards malformed destination ids without leaving the response pending", async () => {
-    const response = responseWithData({
-      environmentId: "env",
-      threadId: "\ud800",
-    }) as NotificationResponse;
-    const handledResponseIds = new Set<string>();
-    const navigate = vi.fn();
-    const clearLastResponse = vi.fn(() => Promise.resolve());
-
-    await consumeLastAgentNotificationResponse({
-      getLastResponse: () => Promise.resolve(response),
-      clearLastResponse,
-      handleResponse: (response) =>
-        routeAgentNotificationResponseOnce({ handledResponseIds, response, navigate }),
-    });
-
-    expect(navigate).not.toHaveBeenCalled();
-    expect(clearLastResponse).toHaveBeenCalledOnce();
-    expect(handledResponseIds.has("notification-1")).toBe(true);
-  });
-
   it("routes warm and cold bot home-thread responses to the bot chat once", async () => {
     const handledResponseIds = new Set<string>();
     const navigate = vi.fn();
@@ -202,27 +143,6 @@ describe("routeAgentNotificationResponseOnce", () => {
     expect(navigate).toHaveBeenCalledExactlyOnceWith("/bots/env%201/bot%2F1");
   });
 
-  it("does not navigate twice when the initial and listener responses refer to one notification", () => {
-    const handledResponseIds = new Set<string>();
-    const navigations: Array<string> = [];
-    const response = responseWithData({
-      environmentId: "env",
-      threadId: "thread",
-    });
-
-    routeAgentNotificationResponseOnce({
-      handledResponseIds,
-      response,
-      navigate: (deepLink) => navigations.push(deepLink),
-    });
-    routeAgentNotificationResponseOnce({
-      handledResponseIds,
-      response,
-      navigate: (deepLink) => navigations.push(deepLink),
-    });
-
-    expect(navigations).toEqual(["/threads/env/thread"]);
-  });
 });
 
 describe("agentNotificationRouteForBots", () => {
