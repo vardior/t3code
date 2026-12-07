@@ -15,6 +15,7 @@ import { environmentSession } from "./session";
 const serverAtoms = createServerEnvironmentAtoms(connectionAtomRuntime, {
   initialConfigValueAtom: environmentSession.initialConfigValueAtom,
   omitKeybindings: true,
+  sparseSettings: true,
   usageLimitSources: true,
   hostPressure: true,
   usageLimitsCommand: true,
