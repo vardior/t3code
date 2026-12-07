@@ -2727,6 +2727,7 @@ export const OrchestrationV2ThreadShellPatch = Schema.Struct({
     OrchestrationV2ThreadShell.fields.hasActionableProposedPlan,
   ),
   pendingBackgroundTasks: Schema.optionalKey(Schema.Array(OrchestrationV2PendingBackgroundTask)),
+  openItems: OrchestrationV2ThreadShell.fields.openItems,
   runningSubagentCount: OrchestrationV2ThreadShell.fields.runningSubagentCount,
   providerInstanceHistory: Schema.optionalKey(Schema.Array(ProviderInstanceId)),
   goal: OrchestrationV2ThreadShell.fields.goal,

@@ -1607,6 +1607,9 @@ it.effect("shell snapshots omit idle children and older settled threads only on 
 
 // Build the production RPC layer; unrelated capabilities fail if this test calls them.
 const layerUnusedConfigRpcServices = Layer.mergeAll(
+  Layer.mock(Bots.BotService)({}),
+  Layer.mock(BotRouter.BotRouter)({}),
+  Layer.mock(OpenItemService.OpenItemService)({}),
   Layer.succeed(BuiltInDrivers.SourceControlDrivers, []),
   Layer.mock(DocumentText.DocumentText)({}),
   Layer.mock(ServerSecretStore.ServerSecretStore)({}),
@@ -1734,9 +1737,6 @@ it.live.each([
     Effect.gen(function* () {
       const services = Layer.mergeAll(
         layerUnusedConfigRpcServices,
-        Layer.mock(Bots.BotService)({}),
-        Layer.mock(BotRouter.BotRouter)({}),
-        Layer.mock(OpenItemService.OpenItemService)({}),
         Layer.mock(ServerBrowser.ServerBrowser)({
           profileReporter: Effect.succeed(() => Effect.void),
         }),
@@ -1869,9 +1869,6 @@ it.effect.each([
       let resolveAvailableCalls = 0;
       const responses = yield* Queue.unbounded<ServerConfigStreamEvent>();
       const configRpcServices = Layer.mergeAll(
-        Layer.mock(Bots.BotService)({}),
-        Layer.mock(BotRouter.BotRouter)({}),
-        Layer.mock(OpenItemService.OpenItemService)({}),
         layerUnusedConfigRpcServices,
         Layer.mock(ExternalLauncher.ExternalLauncher)({
           // An expired cache answers stale at once; only the settled read sees its refresh.
@@ -2410,9 +2407,6 @@ it.effect("access changes made while the snapshot loads reach the client after i
         Layer.fresh(layerConfigSources),
         Layer.mock(PreviewAutomationBroker.PreviewAutomationBroker)({}),
         Layer.mock(ServerBrowser.ServerBrowser)({}),
-        Layer.mock(Bots.BotService)({}),
-        Layer.mock(BotRouter.BotRouter)({}),
-        Layer.mock(OpenItemService.OpenItemService)({}),
       ),
     ),
   ),
@@ -2841,9 +2835,6 @@ it.effect("on-demand clients get provider config without workspace snapshots", (
         Layer.fresh(layerConfigSources),
         Layer.mock(PreviewAutomationBroker.PreviewAutomationBroker)({}),
         Layer.mock(ServerBrowser.ServerBrowser)({}),
-        Layer.mock(Bots.BotService)({}),
-        Layer.mock(BotRouter.BotRouter)({}),
-        Layer.mock(OpenItemService.OpenItemService)({}),
       ),
     ),
   ),
@@ -3202,9 +3193,6 @@ it.effect(
           Layer.mock(ThreadWorkspaceService.ThreadWorkspaceService)({}),
           Layer.mock(ServerEnvironment.ServerEnvironment)({}),
           Layer.mock(EnvironmentAuth.EnvironmentAuth)({}),
-          Layer.mock(Bots.BotService)({}),
-          Layer.mock(BotRouter.BotRouter)({}),
-          Layer.mock(OpenItemService.OpenItemService)({}),
         );
         const server = yield* RpcServer.makeNoSerialization(WsRpcGroup, {
           ...WS_RPC_SERVER_OPTIONS,
@@ -3296,9 +3284,6 @@ it.effect(
           Layer.mock(ThreadWorkspaceService.ThreadWorkspaceService)({}),
           Layer.mock(ServerEnvironment.ServerEnvironment)({}),
           Layer.mock(EnvironmentAuth.EnvironmentAuth)({}),
-          Layer.mock(Bots.BotService)({}),
-          Layer.mock(BotRouter.BotRouter)({}),
-          Layer.mock(OpenItemService.OpenItemService)({}),
         );
         const server = yield* RpcServer.makeNoSerialization(WsRpcGroup, {
           ...WS_RPC_SERVER_OPTIONS,
@@ -3424,9 +3409,6 @@ it.effect("a git action that fails partway still refreshes the repository status
         Layer.fresh(layerConfigSources),
         Layer.mock(PreviewAutomationBroker.PreviewAutomationBroker)({}),
         Layer.mock(ServerBrowser.ServerBrowser)({}),
-        Layer.mock(Bots.BotService)({}),
-        Layer.mock(BotRouter.BotRouter)({}),
-        Layer.mock(OpenItemService.OpenItemService)({}),
       ),
     ),
   ),
@@ -4718,9 +4700,6 @@ it.effect("ACP session RPCs list a thread missing its history and repair it on i
         EventSink.layer.pipe(Layer.provideMerge(acpStores)),
         Layer.mock(PreviewAutomationBroker.PreviewAutomationBroker)({}),
         Layer.mock(ServerBrowser.ServerBrowser)({}),
-        Layer.mock(Bots.BotService)({}),
-        Layer.mock(BotRouter.BotRouter)({}),
-        Layer.mock(OpenItemService.OpenItemService)({}),
       ),
     ),
   ),
@@ -4796,9 +4775,6 @@ const makeWorkflowClient = Effect.fn("test.makeWorkflowClient")(function* (
           { current: true, client: { label: "Pixel 9", deviceType: "mobile" } },
         ] as never),
     }),
-    Layer.mock(Bots.BotService)({}),
-    Layer.mock(BotRouter.BotRouter)({}),
-    Layer.mock(OpenItemService.OpenItemService)({}),
     Layer.mock(Workflows.Workflows)({
       get: (runId) =>
         runId === workflowRun.runId
@@ -4863,9 +4839,6 @@ const makeAcpRegistryClient = Effect.fn("test.makeAcpRegistryClient")(function* 
     Layer.mock(ServerEnvironment.ServerEnvironment)({}),
     Layer.mock(EnvironmentAuth.EnvironmentAuth)({}),
     ServerSettings.layerTest({}, options.managedPolicy),
-    Layer.mock(Bots.BotService)({}),
-    Layer.mock(BotRouter.BotRouter)({}),
-    Layer.mock(OpenItemService.OpenItemService)({}),
     Layer.mock(AcpRegistrySupport.AcpRegistryCatalog)({
       prepare: ({ agentId }) =>
         Effect.sync(() => calls.push(`prepare:${agentId}`)).pipe(

@@ -33,6 +33,14 @@ vi.mock("../../native/androidLaunchIntent", () => ({
   consumeAndroidLaunchIntent: vi.fn(),
 }));
 vi.mock("./androidNotifications", () => ({ setAndroidThreadOnScreen: vi.fn() }));
+vi.mock("../../state/server", () => ({ serverEnvironment: {} }));
+vi.mock("./notificationBotCache", () => ({
+  loadNotificationBotsForEnvironment: () => Promise.resolve(() => []),
+}));
+vi.mock("./openItemNotifier", () => ({
+  handleOpenItemNotificationResponse: () => Promise.resolve(false),
+  startOpenItemNotifications: () => vi.fn(),
+}));
 
 function responseWithData(data: Record<string, unknown>, identifier = "notification-1") {
   return {
@@ -223,7 +231,8 @@ describe("installAgentNotificationNavigation", () => {
       const clearLastResponse = vi.mocked(Notifications.clearLastNotificationResponseAsync);
       const consumeLaunchIntent = vi.mocked(consumeAndroidLaunchIntent);
       getLastResponse.mockReset().mockResolvedValue(response);
-      clearLastResponse.mockReset().mockResolvedValue();
+      const clearCalled = Promise.withResolvers<void>();
+      clearLastResponse.mockReset().mockImplementation(async () => clearCalled.resolve());
       consumeLaunchIntent.mockReset().mockImplementation(async () => {
         if (cleanupRejects) throw new Error("native bridge failed");
         return true;
@@ -233,7 +242,7 @@ describe("installAgentNotificationNavigation", () => {
       const dispose = installAgentNotificationNavigation(navigate);
 
       try {
-        await getLastResponse.mock.results[0]!.value;
+        await clearCalled.promise;
         expect(navigate).toHaveBeenCalledExactlyOnceWith("/threads/env/cold");
         expect(clearLastResponse).toHaveBeenCalledOnce();
         expect(consumeLaunchIntent).not.toHaveBeenCalled();
@@ -250,9 +259,9 @@ describe("installAgentNotificationNavigation", () => {
         const handleResponse = vi
           .mocked(Notifications.addNotificationResponseReceivedListener)
           .mock.calls.at(-1)![0];
-        handleResponse(response);
+        await handleResponse(response);
         expect(navigate).toHaveBeenCalledTimes(1);
-        handleResponse(
+        await handleResponse(
           responseWithData(
             { deepLink: "/threads/env/warm" },
             "notification-2",
@@ -274,12 +283,13 @@ describe("installAgentNotificationNavigation", () => {
     const clearLastResponse = vi.mocked(Notifications.clearLastNotificationResponseAsync);
     const consumeLaunchIntent = vi.mocked(consumeAndroidLaunchIntent);
     getLastResponse.mockReset().mockResolvedValue(response);
-    clearLastResponse.mockReset().mockResolvedValue();
+    const clearCalled = Promise.withResolvers<void>();
+    clearLastResponse.mockReset().mockImplementation(async () => clearCalled.resolve());
     consumeLaunchIntent.mockReset().mockResolvedValue(true);
 
     const navigate = vi.fn();
     const disposeAfterClear = installAgentNotificationNavigation(navigate);
-    await getLastResponse.mock.results[0]!.value;
+    await clearCalled.promise;
     await clearLastResponse.mock.results[0]!.value;
     await Promise.resolve();
     expect(consumeLaunchIntent).not.toHaveBeenCalled();
@@ -288,20 +298,19 @@ describe("installAgentNotificationNavigation", () => {
     flushReady();
     expect(consumeLaunchIntent).not.toHaveBeenCalled();
 
-    let resolveClear!: () => void;
+    const pendingClear = Promise.withResolvers<void>();
+    const clearStarted = Promise.withResolvers<void>();
     getLastResponse.mockReset().mockResolvedValue(response);
-    clearLastResponse.mockReset().mockImplementation(
-      () =>
-        new Promise<void>((resolve) => {
-          resolveClear = resolve;
-        }),
-    );
+    clearLastResponse.mockReset().mockImplementation(() => {
+      clearStarted.resolve();
+      return pendingClear.promise;
+    });
     consumeLaunchIntent.mockReset().mockResolvedValue(true);
 
     const disposeDuringClear = installAgentNotificationNavigation(navigate);
-    await getLastResponse.mock.results[0]!.value;
+    await clearStarted.promise;
     disposeDuringClear();
-    resolveClear();
+    pendingClear.resolve();
     await clearLastResponse.mock.results[0]!.value;
     await Promise.resolve();
     expect(readyQueue).toHaveLength(0);
