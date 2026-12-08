@@ -22091,5 +22091,22 @@
 "a65bc3cfdd1412e3": ["Paused with bot ", ["name"]],
 "7c7b35f036c3d073": ["Runs when ", ["command"], " prints"],
 "8fffb876051cb9f3": "notification bot home phone live updates",
-"1f0cacd7c6585ac9": "Clear bot search"
+"1f0cacd7c6585ac9": "Clear bot search",
+"954c962e4842ed26": "ウインドウを確認中",
+"6b0e477d1211b1e1": "ウインドウをクリック中",
+"5a4b58d6f05cd72f": "ウインドウへのアクセスが有効",
+"78b9a83702d6c192": "コンピュータ操作を停止できませんでした",
+"0a081956e3c1426f": "コンピュータ操作を停止",
+"bc0a3d2ba40ff9bf": "実行中のコンピュータ操作を先に停止してください。",
+"c3bc70c9cad4db38": "エージェントに使用させるウインドウを開き、選択画面を更新してください。",
+"51d0ad8e9909d5b3": "このスレッドをホストしているMacのT3 Codeで開いてください。",
+"87d9eed6a5384531": "コンピュータ操作を開始できませんでした",
+"11eed8393244a1f5": "「アプリケーション」に CuaDriver.app をインストールし、このMacで cua-driver permissions grant を実行してください。",
+"42602216824d7230": "このMacでスタンドアロン版Cua Driverを更新し、再度確認してください。",
+"8afa68bebd6eaa1a": "このMacで cua-driver permissions grant を実行し、CuaDriverにアクセシビリティと画面収録を許可してください。",
+"ceb1427f019ed230": "コンピュータ操作",
+"2327170ae7ae6aa3": "コンピュータ操作を設定",
+"441330581897e213": "Cua Driverの設定ガイド",
+"a4a2cdda7aae7907": "ウインドウを選択",
+"9f8b67b09764bc8b": "このスレッドのエージェントが表示してクリックできるMacのウインドウを選択してください。"
 }

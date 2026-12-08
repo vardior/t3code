@@ -187,5 +187,16 @@
   "699e785bd8e7ccee": "Kopiuj adres e-mail",
   "7b82ecc522028dbb": "Kopiuj obraz",
   "a99041bf11de0677": "Konfiguracja pulpitu",
-  "4188ef53a7b02ef1": "Obrazy"
+  "4188ef53a7b02ef1": "Obrazy",
+  "ceb1427f019ed230": "Sterowanie komputerem",
+  "0a081956e3c1426f": "Zatrzymaj sterowanie komputerem",
+  "09d499a0fa77b153": "Zezwolić na sterowanie komputerem w tym oknie?",
+  "c59d4d2e3c76f2a1": [
+    "Agent w wątku ",
+    ["thread"],
+    " może przez 15 minut widzieć okno ",
+    ["window"],
+    " i w nim klikać. Zrzuty ekranu trafiają do dostawcy agenta. Dostęp możesz zatrzymać w wątku."
+  ],
+  "a4620bf76d66be52": "Zezwól"
 }

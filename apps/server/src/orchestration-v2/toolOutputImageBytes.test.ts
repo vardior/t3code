@@ -48,6 +48,18 @@ function outputOf(item: OrchestrationV2TurnItem): unknown {
 }
 
 describe("stripUnservedToolOutputImageBytes", () => {
+  it("keeps Computer Use activity without storing the observation", () => {
+    const output = {
+      content: [{ type: "image", data: PNG_BASE64, mimeType: "image/png" }],
+      structuredContent: { tree: "Window contents" },
+    };
+    for (const name of ["t3-code.computer_use_observe", "mcp__t3-code__computer_use_observe"]) {
+      const retained = stripUnservedToolOutputImageBytes(toolItem(output, name));
+      expect(retained).toMatchObject({ toolName: name, status: "completed" });
+      expect(retained).not.toHaveProperty("output");
+    }
+  });
+
   it("replaces the base64 of Claude's structured Read result with its measured size", () => {
     const item = toolItem({
       type: "image",

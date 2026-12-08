@@ -23101,5 +23101,22 @@
 "a65bc3cfdd1412e3": ["Paused with bot ", ["name"]],
 "7c7b35f036c3d073": ["Runs when ", ["command"], " prints"],
 "8fffb876051cb9f3": "notification bot home phone live updates",
-"1f0cacd7c6585ac9": "Clear bot search"
+"1f0cacd7c6585ac9": "Clear bot search",
+"954c962e4842ed26": "Observando la ventana",
+"6b0e477d1211b1e1": "Haciendo clic en la ventana",
+"5a4b58d6f05cd72f": "Acceso a la ventana activo",
+"78b9a83702d6c192": "No se pudo detener el control del ordenador",
+"0a081956e3c1426f": "Detener el control del ordenador",
+"bc0a3d2ba40ff9bf": "Detén primero la sesión de control del ordenador que está activa.",
+"c3bc70c9cad4db38": "Abre la ventana que quieras que use el agente y actualiza el selector.",
+"51d0ad8e9909d5b3": "Abre este hilo en T3 Code en el Mac que lo aloja.",
+"87d9eed6a5384531": "No se pudo iniciar el control del ordenador",
+"11eed8393244a1f5": "Instala CuaDriver.app en Aplicaciones y ejecuta cua-driver permissions grant en este Mac.",
+"42602216824d7230": "Actualiza Cua Driver independiente en este Mac y vuelve a comprobarlo.",
+"8afa68bebd6eaa1a": "Ejecuta cua-driver permissions grant en este Mac y concede a CuaDriver acceso a Accesibilidad y Grabación de pantalla.",
+"ceb1427f019ed230": "Control del ordenador",
+"2327170ae7ae6aa3": "Configurar el control del ordenador",
+"441330581897e213": "Guía de configuración de Cua Driver",
+"a4a2cdda7aae7907": "Elegir una ventana",
+"9f8b67b09764bc8b": "Selecciona la ventana del Mac que el agente de este hilo podrá ver y usar."
 }

@@ -23176,5 +23176,22 @@
 "a65bc3cfdd1412e3": ["Paused with bot ", ["name"]],
 "7c7b35f036c3d073": ["Runs when ", ["command"], " prints"],
 "8fffb876051cb9f3": "notification bot home phone live updates",
-"1f0cacd7c6585ac9": "Clear bot search"
+"1f0cacd7c6585ac9": "Clear bot search",
+"954c962e4842ed26": "Fenster wird beobachtet",
+"6b0e477d1211b1e1": "Klick im Fenster",
+"5a4b58d6f05cd72f": "Fensterzugriff aktiv",
+"78b9a83702d6c192": "Computersteuerung konnte nicht gestoppt werden",
+"0a081956e3c1426f": "Computersteuerung stoppen",
+"bc0a3d2ba40ff9bf": "Stoppe zuerst die laufende Computersteuerung.",
+"c3bc70c9cad4db38": "Öffne das gewünschte Fenster und aktualisiere die Auswahl.",
+"51d0ad8e9909d5b3": "Öffne diesen Thread in T3 Code auf dem Mac, der ihn hostet.",
+"87d9eed6a5384531": "Computersteuerung konnte nicht gestartet werden",
+"11eed8393244a1f5": "Installiere CuaDriver.app im Ordner „Programme“ und führe auf diesem Mac cua-driver permissions grant aus.",
+"42602216824d7230": "Aktualisiere den eigenständigen Cua Driver auf diesem Mac und prüfe erneut.",
+"8afa68bebd6eaa1a": "Führe auf diesem Mac cua-driver permissions grant aus und erlaube CuaDriver Bedienungshilfen und Bildschirmaufnahme.",
+"ceb1427f019ed230": "Computersteuerung",
+"2327170ae7ae6aa3": "Computersteuerung einrichten",
+"441330581897e213": "Cua-Driver-Einrichtung",
+"a4a2cdda7aae7907": "Fenster auswählen",
+"9f8b67b09764bc8b": "Wähle das Mac-Fenster aus, das der Agent in diesem Thread sehen und bedienen darf."
 }

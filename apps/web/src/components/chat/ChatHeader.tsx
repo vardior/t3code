@@ -49,6 +49,7 @@ import { observeResize } from "~/lib/observeResize";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { useClientSettings } from "../../hooks/useSettings";
+import { ComputerUseControl } from "./ComputerUseControl";
 import { GuestShareIndicator } from "./GuestShareControls";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -427,6 +428,15 @@ export const ChatHeader = memo(function ChatHeader({
           ) : null}
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
+      {isServerThread && canOperateThread && (
+        <ComputerUseControl
+          key={JSON.stringify([activeThreadEnvironmentId, activeThreadId])}
+          environmentId={activeThreadEnvironmentId}
+          threadId={activeThreadId}
+          title={activeThreadTitle}
+          linkedThread={activeThreadLinkOrigin != null}
+        />
+      )}
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
     </div>
   );

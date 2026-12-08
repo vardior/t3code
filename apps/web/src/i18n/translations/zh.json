@@ -21543,5 +21543,22 @@
 "a65bc3cfdd1412e3": ["Paused with bot ", ["name"]],
 "7c7b35f036c3d073": ["Runs when ", ["command"], " prints"],
 "8fffb876051cb9f3": "notification bot home phone live updates",
-"1f0cacd7c6585ac9": "Clear bot search"
+"1f0cacd7c6585ac9": "Clear bot search",
+"954c962e4842ed26": "正在查看窗口",
+"6b0e477d1211b1e1": "正在点击窗口",
+"5a4b58d6f05cd72f": "窗口访问已开启",
+"78b9a83702d6c192": "无法停止电脑操作",
+"0a081956e3c1426f": "停止电脑操作",
+"bc0a3d2ba40ff9bf": "请先停止当前的电脑操作会话。",
+"c3bc70c9cad4db38": "打开要让代理使用的窗口，然后刷新窗口列表。",
+"51d0ad8e9909d5b3": "请在托管此会话的 Mac 上用 T3 Code 打开它。",
+"87d9eed6a5384531": "无法启动电脑操作",
+"11eed8393244a1f5": "将 CuaDriver.app 安装到“应用程序”，然后在此 Mac 上运行 cua-driver permissions grant。",
+"42602216824d7230": "在此 Mac 上更新独立版 Cua Driver，然后重新检查。",
+"8afa68bebd6eaa1a": "在此 Mac 上运行 cua-driver permissions grant，并授予 CuaDriver 辅助功能和屏幕录制权限。",
+"ceb1427f019ed230": "电脑操作",
+"2327170ae7ae6aa3": "设置电脑操作",
+"441330581897e213": "Cua Driver 设置指南",
+"a4a2cdda7aae7907": "选择窗口",
+"9f8b67b09764bc8b": "选择此会话中的代理可以查看和点击的 Mac 窗口。"
 }

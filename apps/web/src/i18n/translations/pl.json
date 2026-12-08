@@ -24742,5 +24742,22 @@
 "a65bc3cfdd1412e3": ["Paused with bot ", ["name"]],
 "7c7b35f036c3d073": ["Runs when ", ["command"], " prints"],
 "8fffb876051cb9f3": "notification bot home phone live updates",
-"1f0cacd7c6585ac9": "Clear bot search"
+"1f0cacd7c6585ac9": "Clear bot search",
+"954c962e4842ed26": "Obserwowanie okna",
+"6b0e477d1211b1e1": "Klikanie w oknie",
+"5a4b58d6f05cd72f": "Dostęp do okna aktywny",
+"78b9a83702d6c192": "Nie udało się zatrzymać sterowania komputerem",
+"0a081956e3c1426f": "Zatrzymaj sterowanie komputerem",
+"bc0a3d2ba40ff9bf": "Najpierw zatrzymaj trwającą sesję sterowania komputerem.",
+"c3bc70c9cad4db38": "Otwórz okno, którego ma używać agent, i odśwież listę wyboru.",
+"51d0ad8e9909d5b3": "Otwórz ten wątek w T3 Code na Macu, który go obsługuje.",
+"87d9eed6a5384531": "Nie udało się uruchomić sterowania komputerem",
+"11eed8393244a1f5": "Zainstaluj CuaDriver.app w folderze Aplikacje i uruchom cua-driver permissions grant na tym Macu.",
+"42602216824d7230": "Zaktualizuj samodzielny Cua Driver na tym Macu i sprawdź ponownie.",
+"8afa68bebd6eaa1a": "Uruchom cua-driver permissions grant na tym Macu i przyznaj CuaDriver uprawnienia Dostępność i Nagrywanie ekranu.",
+"ceb1427f019ed230": "Sterowanie komputerem",
+"2327170ae7ae6aa3": "Skonfiguruj sterowanie komputerem",
+"441330581897e213": "Przewodnik konfiguracji Cua Driver",
+"a4a2cdda7aae7907": "Wybierz okno",
+"9f8b67b09764bc8b": "Wybierz okno Maca, które agent z tego wątku ma widzieć i w którym może klikać."
 }

@@ -23117,5 +23117,22 @@
 "a65bc3cfdd1412e3": ["Paused with bot ", ["name"]],
 "7c7b35f036c3d073": ["Runs when ", ["command"], " prints"],
 "8fffb876051cb9f3": "notification bot home phone live updates",
-"1f0cacd7c6585ac9": "Clear bot search"
+"1f0cacd7c6585ac9": "Clear bot search",
+"954c962e4842ed26": "Observando a janela",
+"6b0e477d1211b1e1": "Clicando na janela",
+"5a4b58d6f05cd72f": "Acesso à janela ativo",
+"78b9a83702d6c192": "Não foi possível parar o controle do computador",
+"0a081956e3c1426f": "Parar controle do computador",
+"bc0a3d2ba40ff9bf": "Pare primeiro a sessão de controle do computador em andamento.",
+"c3bc70c9cad4db38": "Abra a janela que você quer que o agente use e atualize a lista.",
+"51d0ad8e9909d5b3": "Abra esta conversa no T3 Code no Mac que a hospeda.",
+"87d9eed6a5384531": "Não foi possível iniciar o controle do computador",
+"11eed8393244a1f5": "Instale CuaDriver.app em Aplicativos e execute cua-driver permissions grant neste Mac.",
+"42602216824d7230": "Atualize o Cua Driver independente neste Mac e verifique novamente.",
+"8afa68bebd6eaa1a": "Execute cua-driver permissions grant neste Mac e conceda ao CuaDriver acesso a Acessibilidade e Gravação de Tela.",
+"ceb1427f019ed230": "Controle do computador",
+"2327170ae7ae6aa3": "Configurar controle do computador",
+"441330581897e213": "Guia de configuração do Cua Driver",
+"a4a2cdda7aae7907": "Escolher uma janela",
+"9f8b67b09764bc8b": "Selecione a janela do Mac que o agente desta conversa poderá ver e usar."
 }

@@ -251,6 +251,7 @@ import { makePrepareTerminalLaunch } from "./workspace/restoreMissingWorktree.ts
 import { terminalOutputStream, withOutputWindow } from "./terminal/OutputProtocol.ts";
 import { withSocketHeartbeat } from "./socketHeartbeat.ts";
 import * as ServerBrowser from "./preview/ServerBrowser.ts";
+import { DesktopComputerUse } from "./computerUse/DesktopComputerUse.ts";
 import * as DeviceService from "./device/DeviceService.ts";
 import { remoteSshDeviceHosts } from "./device/localSshDeviceHost.ts";
 import * as PreviewManager from "./preview/Manager.ts";
@@ -1996,6 +1997,7 @@ export const layerWsRpc = (
   serverBrowser: ServerBrowser.ServerBrowser["Service"],
   reportProfiles: ServerBrowser.ProfileReporter,
   settingsClient: ServerSettings.SettingsClient,
+  computerUse?: DesktopComputerUse["Service"],
 ) =>
   Layer.effectContext(
     Effect.gen(function* () {
@@ -2533,6 +2535,7 @@ export const layerWsRpc = (
           threadSnapshotPagination: true,
           threadFind: true,
           threadFindProgressive: true,
+          ...(computerUse?.available ? { computerUseHost: true } : {}),
           threadFindServerSkills: true,
           secretProviderSettings: true,
           secretReferences: true,
@@ -4388,6 +4391,19 @@ export const layerWsRpc = (
         [WS_METHODS.deviceDetail]: (input) => deviceService.detail(input),
         [WS_METHODS.deviceAction]: (input) => deviceService.action(input),
         [WS_METHODS.subscribeDeviceState]: (_input) => DeviceService.stateStream(deviceService),
+        [WS_METHODS.subscribeComputerUse]: ({ threadId }) =>
+          (computerUse?.grants ?? Stream.make(null)).pipe(
+            Stream.map((grant) => (grant?.threadId === threadId ? grant : null)),
+            Stream.changes,
+          ),
+        [WS_METHODS.stopComputerUse]: Effect.fn("ws.computerUse.stop")(function* ({
+          threadId,
+          grantId,
+        }) {
+          if (!computerUse) return;
+          const environmentId = yield* serverEnvironment.getEnvironmentId;
+          yield* computerUse.stop({ environmentId, threadId, grantId });
+        }),
         [WS_METHODS.previewStopLocalServer]: (input) => portDiscovery.stopServer(input),
         [WS_METHODS.subscribeDiscoveredLocalServers]: (input) =>
           Stream.callback<DiscoveredLocalServerList>((queue) =>
@@ -4725,6 +4741,7 @@ export const WS_RPC_SERVER_OPTIONS = {
 export const layer = Layer.unwrap(
   Effect.gen(function* () {
     const serverBrowser = yield* ServerBrowser.ServerBrowser;
+    const computerUse = yield* Effect.serviceOption(DesktopComputerUse);
     const serverSelfUpdate = yield* ServerSelfUpdate.ServerSelfUpdate;
     const providerMaintenanceRunner = yield* ProviderMaintenanceRunner.ProviderMaintenanceRunner;
     const npmRelease = yield* NpmRelease.NpmRelease;
@@ -4819,6 +4836,7 @@ export const layer = Layer.unwrap(
               serverBrowser,
               reportProfiles,
               readSettingsClient(url.value),
+              Option.getOrUndefined(computerUse),
             )
               .pipe(
                 Layer.provideMerge(RpcSerialization.layerJson),

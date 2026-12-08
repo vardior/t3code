@@ -22950,5 +22950,22 @@
 "a65bc3cfdd1412e3": ["Paused with bot ", ["name"]],
 "7c7b35f036c3d073": ["Runs when ", ["command"], " prints"],
 "8fffb876051cb9f3": "notification bot home phone live updates",
-"1f0cacd7c6585ac9": "Clear bot search"
+"1f0cacd7c6585ac9": "Clear bot search",
+"954c962e4842ed26": "Observerar fönstret",
+"6b0e477d1211b1e1": "Klickar i fönstret",
+"5a4b58d6f05cd72f": "Fönsteråtkomst aktiv",
+"78b9a83702d6c192": "Det gick inte att stoppa datorstyrningen",
+"0a081956e3c1426f": "Stoppa datorstyrningen",
+"bc0a3d2ba40ff9bf": "Stoppa den pågående datorstyrningen först.",
+"c3bc70c9cad4db38": "Öppna fönstret som agenten ska använda och uppdatera listan.",
+"51d0ad8e9909d5b3": "Öppna tråden i T3 Code på den Mac där den körs.",
+"87d9eed6a5384531": "Det gick inte att starta datorstyrningen",
+"11eed8393244a1f5": "Installera CuaDriver.app i Program och kör cua-driver permissions grant på denna Mac.",
+"42602216824d7230": "Uppdatera fristående Cua Driver på denna Mac och kontrollera igen.",
+"8afa68bebd6eaa1a": "Kör cua-driver permissions grant på denna Mac och ge CuaDriver tillgång till Hjälpmedel och Skärminspelning.",
+"ceb1427f019ed230": "Datorstyrning",
+"2327170ae7ae6aa3": "Konfigurera datorstyrning",
+"441330581897e213": "Installationsguide för Cua Driver",
+"a4a2cdda7aae7907": "Välj ett fönster",
+"9f8b67b09764bc8b": "Välj vilket Mac-fönster som agenten i den här tråden får se och klicka i."
 }

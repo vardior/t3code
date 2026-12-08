@@ -23212,5 +23212,22 @@
 "a65bc3cfdd1412e3": ["Paused with bot ", ["name"]],
 "7c7b35f036c3d073": ["Runs when ", ["command"], " prints"],
 "8fffb876051cb9f3": "notification bot home phone live updates",
-"1f0cacd7c6585ac9": "Clear bot search"
+"1f0cacd7c6585ac9": "Clear bot search",
+"954c962e4842ed26": "Observation de la fenêtre",
+"6b0e477d1211b1e1": "Clic dans la fenêtre",
+"5a4b58d6f05cd72f": "Accès à la fenêtre actif",
+"78b9a83702d6c192": "Impossible d’arrêter le contrôle de l’ordinateur",
+"0a081956e3c1426f": "Arrêter le contrôle de l’ordinateur",
+"bc0a3d2ba40ff9bf": "Arrêtez d’abord la session de contrôle en cours.",
+"c3bc70c9cad4db38": "Ouvrez la fenêtre que l’agent doit utiliser, puis actualisez la liste.",
+"51d0ad8e9909d5b3": "Ouvrez ce fil dans T3 Code sur le Mac qui l’héberge.",
+"87d9eed6a5384531": "Impossible de démarrer le contrôle de l’ordinateur",
+"11eed8393244a1f5": "Installez CuaDriver.app dans Applications et exécutez cua-driver permissions grant sur ce Mac.",
+"42602216824d7230": "Mettez à jour Cua Driver autonome sur ce Mac, puis vérifiez à nouveau.",
+"8afa68bebd6eaa1a": "Exécutez cua-driver permissions grant sur ce Mac et accordez à CuaDriver les autorisations Accessibilité et Enregistrement de l’écran.",
+"ceb1427f019ed230": "Contrôle de l’ordinateur",
+"2327170ae7ae6aa3": "Configurer le contrôle de l’ordinateur",
+"441330581897e213": "Guide de configuration de Cua Driver",
+"a4a2cdda7aae7907": "Choisir une fenêtre",
+"9f8b67b09764bc8b": "Sélectionnez la fenêtre du Mac que l’agent de ce fil pourra voir et utiliser."
 }

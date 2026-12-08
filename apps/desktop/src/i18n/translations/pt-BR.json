@@ -190,5 +190,16 @@
   "699e785bd8e7ccee": "Copiar endereço de e-mail",
   "7b82ecc522028dbb": "Copiar imagem",
   "a99041bf11de0677": "Configuração do desktop",
-  "4188ef53a7b02ef1": "Imagens"
+  "4188ef53a7b02ef1": "Imagens",
+  "ceb1427f019ed230": "Controle do computador",
+  "0a081956e3c1426f": "Parar controle do computador",
+  "09d499a0fa77b153": "Permitir o controle nesta janela?",
+  "c59d4d2e3c76f2a1": [
+    "O agente em ",
+    ["thread"],
+    " pode ver e clicar em ",
+    ["window"],
+    " por 15 minutos. As capturas de tela são enviadas ao provedor do agente. Você pode interromper o acesso na conversa."
+  ],
+  "a4620bf76d66be52": "Permitir"
 }

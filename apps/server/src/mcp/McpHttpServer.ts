@@ -123,6 +123,8 @@ import * as HtmlHandlers from "./toolkits/html/handlers.ts";
 import { MessageToolkit } from "./toolkits/message/tools.ts";
 import * as MessageHandlers from "./toolkits/message/handlers.ts";
 import { HtmlPreviewTool, HtmlPreviewToolkit, HtmlRenderToolkit } from "./toolkits/html/tools.ts";
+import { DesktopComputerUse } from "../computerUse/DesktopComputerUse.ts";
+import * as ComputerUse from "./toolkits/computerUse/toolkit.ts";
 import { MCP_HTTP_PATH } from "../httpCors.ts";
 import { requestUrl } from "../requestUrl.ts";
 import { routineSpan } from "@t3tools/shared/observability";
@@ -1048,6 +1050,29 @@ const registerDeviceScreenshot = Effect.fn("McpHttpServer.registerDeviceScreensh
   );
 });
 
+const registerComputerUseObserve = Effect.fn("McpHttpServer.registerComputerUseObserve")(
+  function* () {
+    const computerUse = yield* DesktopComputerUse;
+    const threads = yield* ThreadManagementService.ThreadManagementService;
+    const built = yield* decodeAsAdvertised(ComputerUse.ComputerUseObserveToolkit);
+    yield* registerImageTool(
+      ComputerUse.ComputerUseObserveTool,
+      (payload) =>
+        built
+          .handle("computer_use_observe", payload)
+          .pipe(Stream.unwrap, Stream.run(Sink.last()), Effect.flatMap(Effect.fromOption)),
+      (effect) =>
+        effect.pipe(
+          Effect.provideService(DesktopComputerUse, computerUse),
+          Effect.provideService(ThreadManagementService.ThreadManagementService, threads),
+        ),
+      "observe",
+      (error) =>
+        isOrchestratorMcpFailure(error) ? error.message : "Computer Use observation failed.",
+    );
+  },
+);
+
 const isOrchestratorMcpFailure = Schema.is(OrchestratorMcpFailure);
 const isDeviceToolError = Schema.is(DeviceToolError);
 
@@ -1948,8 +1973,21 @@ export const layerMilestoneEvents = Layer.effectDiscard(
   Layer.provide(layerWebhookTransport),
 );
 
+const layerComputerUse = Layer.unwrap(
+  Effect.map(DesktopComputerUse, ({ available }) =>
+    available
+      ? Layer.merge(
+          toolkitRegistration(ComputerUse.ComputerUseClickToolkit, ComputerUse.layerClick),
+          Layer.effectDiscard(withToolSpans(registerComputerUseObserve())).pipe(
+            Layer.provide(McpToolAccess.HandlersLayer.layer(ComputerUse.layerObserve)),
+          ),
+        )
+      : Layer.empty,
+  ),
+);
+
 export const layer = layerMcpTransport(
-  Layer.mergeAll(layerTools, layerToolSearch, layerMilestoneEvents).pipe(
+  Layer.mergeAll(layerTools, layerToolSearch, layerMilestoneEvents, layerComputerUse).pipe(
     Layer.provide(ToolFailures.layer),
   ),
 );

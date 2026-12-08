@@ -44,8 +44,20 @@ export const COMPUTER_USE_TOOL_SOURCE = {
   kind: "computer",
 } as const;
 
+const isT3ComputerUseTool = (name: string | null | undefined): name is string =>
+  name != null &&
+  /^(?:(?:mcp__)?t3[-_]code(?:-direct)?(?:[.:_]+|-[^ ]*_))?computer_use_(?:observe|click)$/u.test(
+    name,
+  );
+
+export function isComputerUseObservationTool(name: string | null | undefined): boolean {
+  return isT3ComputerUseTool(name) && name.endsWith("_observe");
+}
+
 export function dynamicToolSurface(toolName: string | null | undefined, input: unknown) {
-  if (toolName === "cua_repl.js") return "computer" as const;
+  if (toolName === "cua_repl.js" || isT3ComputerUseTool(toolName)) {
+    return "computer" as const;
+  }
   const code = asRecord(input)?.code;
   return isJavaScriptReplTool(toolName) &&
     typeof code === "string" &&

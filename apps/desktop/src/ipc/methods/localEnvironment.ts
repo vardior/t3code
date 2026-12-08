@@ -32,16 +32,18 @@ export const setLocalEnvironmentEnabled = makeIpcMethod({
 });
 
 // A background service sharing this app's T3 home records its environment ID in the same state dir.
+export const readHostEnvironmentId = Effect.fn("desktop.localEnvironment.readHostId")(function* () {
+  const environment = yield* DesktopEnvironment.DesktopEnvironment;
+  const fileSystem = yield* FileSystem.FileSystem;
+  const contents = yield* fileSystem
+    .readFileString(environment.path.join(environment.stateDir, "environment-id"))
+    .pipe(Effect.orElseSucceed(() => ""));
+  return contents.trim() || null;
+});
+
 export const getHostEnvironmentId = makeIpcMethod({
   channel: IpcChannels.GET_HOST_ENVIRONMENT_ID_CHANNEL,
   payload: Schema.Void,
   result: Schema.NullOr(Schema.String),
-  handler: Effect.fn("desktop.ipc.localEnvironment.getHostEnvironmentId")(function* () {
-    const environment = yield* DesktopEnvironment.DesktopEnvironment;
-    const fileSystem = yield* FileSystem.FileSystem;
-    const contents = yield* fileSystem
-      .readFileString(environment.path.join(environment.stateDir, "environment-id"))
-      .pipe(Effect.orElseSucceed(() => ""));
-    return contents.trim() || null;
-  }),
+  handler: readHostEnvironmentId,
 });

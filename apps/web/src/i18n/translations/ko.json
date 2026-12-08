@@ -21924,5 +21924,22 @@
 "a65bc3cfdd1412e3": ["Paused with bot ", ["name"]],
 "7c7b35f036c3d073": ["Runs when ", ["command"], " prints"],
 "8fffb876051cb9f3": "notification bot home phone live updates",
-"1f0cacd7c6585ac9": "Clear bot search"
+"1f0cacd7c6585ac9": "Clear bot search",
+"954c962e4842ed26": "창을 관찰하는 중",
+"6b0e477d1211b1e1": "창을 클릭하는 중",
+"5a4b58d6f05cd72f": "창 접근 활성화됨",
+"78b9a83702d6c192": "컴퓨터 사용을 중지하지 못했습니다",
+"0a081956e3c1426f": "컴퓨터 사용 중지",
+"bc0a3d2ba40ff9bf": "먼저 기존 컴퓨터 사용 세션을 중지하세요.",
+"c3bc70c9cad4db38": "에이전트가 사용할 창을 열고 선택 목록을 새로 고치세요.",
+"51d0ad8e9909d5b3": "이 스레드를 호스팅하는 Mac의 T3 Code에서 스레드를 여세요.",
+"87d9eed6a5384531": "컴퓨터 사용을 시작하지 못했습니다",
+"11eed8393244a1f5": "응용 프로그램에 CuaDriver.app을 설치하고 이 Mac에서 cua-driver permissions grant를 실행하세요.",
+"42602216824d7230": "이 Mac에서 독립형 Cua Driver를 업데이트하고 다시 확인하세요.",
+"8afa68bebd6eaa1a": "이 Mac에서 cua-driver permissions grant를 실행하고 CuaDriver에 손쉬운 사용과 화면 기록 권한을 허용하세요.",
+"ceb1427f019ed230": "컴퓨터 사용",
+"2327170ae7ae6aa3": "컴퓨터 사용 설정",
+"441330581897e213": "Cua Driver 설정 가이드",
+"a4a2cdda7aae7907": "창 선택",
+"9f8b67b09764bc8b": "이 스레드의 에이전트가 보고 클릭할 수 있는 Mac 창을 선택하세요."
 }

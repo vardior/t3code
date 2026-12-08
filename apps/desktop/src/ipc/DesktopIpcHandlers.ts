@@ -82,6 +82,7 @@ import {
   setSnapShotShortcutSuppressed,
 } from "./methods/snapShot.ts";
 import * as PreviewIpc from "./methods/preview.ts";
+import * as ComputerUseIpc from "./methods/computerUse.ts";
 import * as AppActivationIpc from "./methods/appActivation.ts";
 import * as WebLinksIpc from "./methods/webLinks.ts";
 import {
@@ -126,6 +127,9 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(setClientSettings);
   yield* ipc.handle(getConnectionCatalog);
   yield* ipc.handle(getSnapShotState);
+  yield* ipc.handle(ComputerUseIpc.listComputerUseWindows);
+  yield* ipc.handle(ComputerUseIpc.chooseComputerUseWindow);
+  yield* ipc.handle(ComputerUseIpc.stopComputerUse);
   yield* ipc.handle(setupSnapShot);
   yield* ipc.handle(previewSnapShotConfig);
   yield* ipc.handle(applySnapShotConfig);

@@ -22815,5 +22815,22 @@
 "a65bc3cfdd1412e3": ["Paused with bot ", ["name"]],
 "7c7b35f036c3d073": ["Runs when ", ["command"], " prints"],
 "8fffb876051cb9f3": "notification bot home phone live updates",
-"1f0cacd7c6585ac9": "Clear bot search"
+"1f0cacd7c6585ac9": "Clear bot search",
+"954c962e4842ed26": "Observing window",
+"6b0e477d1211b1e1": "Clicking window",
+"5a4b58d6f05cd72f": "Window access on",
+"78b9a83702d6c192": "Could not stop Computer Use",
+"0a081956e3c1426f": "Stop Computer Use",
+"bc0a3d2ba40ff9bf": "Stop the existing Computer Use session first.",
+"c3bc70c9cad4db38": "Open the window you want the agent to use and refresh the picker.",
+"51d0ad8e9909d5b3": "Open this thread in T3 Code on the Mac that hosts it.",
+"87d9eed6a5384531": "Could not start Computer Use",
+"11eed8393244a1f5": "Install CuaDriver.app in Applications and run cua-driver permissions grant on this Mac.",
+"42602216824d7230": "Update the standalone Cua Driver on this Mac and check again.",
+"8afa68bebd6eaa1a": "Run cua-driver permissions grant on this Mac and allow Accessibility and Screen Recording for CuaDriver.",
+"ceb1427f019ed230": "Computer Use",
+"2327170ae7ae6aa3": "Set up Computer Use",
+"441330581897e213": "Cua Driver setup guide",
+"a4a2cdda7aae7907": "Choose a window",
+"9f8b67b09764bc8b": "Select the Mac window this thread can see and click."
 }

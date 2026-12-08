@@ -1,4 +1,5 @@
 import type { OrchestrationV2TurnItem } from "@t3tools/contracts";
+import { isComputerUseObservationTool } from "@t3tools/shared/toolActivity";
 import { viewedImagePreviewPath } from "@t3tools/shared/mediaPreview";
 import {
   MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
@@ -107,9 +108,12 @@ function strip(
 export function stripUnservedToolOutputImageBytes(
   item: OrchestrationV2TurnItem,
 ): OrchestrationV2TurnItem {
-  if (item.type !== "dynamic_tool" || typeof item.output !== "object" || item.output === null) {
-    return item;
+  if (item.type !== "dynamic_tool" || item.output === undefined) return item;
+  if (isComputerUseObservationTool(item.toolName)) {
+    const { output: _observation, ...activity } = item;
+    return activity;
   }
+  if (typeof item.output !== "object" || item.output === null) return item;
   const served = viewedImagePreviewPath(item.viewedImagePath) === undefined ? undefined : [];
   const output = strip(item.output, undefined, { output: item.output, served }, 0);
   return output === item.output ? item : { ...item, output };

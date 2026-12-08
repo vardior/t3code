@@ -191,5 +191,16 @@
   "699e785bd8e7ccee": "Kopiera e-postadress",
   "7b82ecc522028dbb": "Kopiera bild",
   "a99041bf11de0677": "Skrivbordskonfiguration",
-  "4188ef53a7b02ef1": "Bilder"
+  "4188ef53a7b02ef1": "Bilder",
+  "ceb1427f019ed230": "Datorstyrning",
+  "0a081956e3c1426f": "Stoppa datorstyrningen",
+  "09d499a0fa77b153": "Tillåta datorstyrning i det här fönstret?",
+  "c59d4d2e3c76f2a1": [
+    "Agenten i ",
+    ["thread"],
+    " kan se och klicka i ",
+    ["window"],
+    " i 15 minuter. Skärmbilder skickas till agentens leverantör. Du kan stoppa åtkomsten i tråden."
+  ],
+  "a4620bf76d66be52": "Tillåt"
 }

@@ -80,6 +80,22 @@ T3 Code signed in to through the MCP gateway. OpenCode 1.x gets
 them only when T3 Code starts the OpenCode server, not on one set by URL. Muse Code and Pi aren't
 supported yet.
 
+## Computer Use on Mac
+
+Install the [standalone Cua Driver](https://cua.ai/docs/cua-driver/guides/operate) in Applications.
+Use the installer's `--no-connect --no-test` options to keep agent configuration in T3 Code.
+Run `cua-driver permissions grant` on the Mac and allow Accessibility and Screen Recording
+for CuaDriver. Use **Check again** in T3 Code after installing, updating, or fixing permissions.
+
+In the T3 Code desktop app on that Mac, open a thread, select **Computer Use**, choose a
+window, and confirm the grant. Codex and Claude can observe that window and click in the
+background. Screenshots and Accessibility data are sent to the agent's provider.
+
+The grant expires after 15 minutes and ends when the Mac locks or sleeps. Use **Stop Computer
+Use** in the thread or in the Mac menu bar to revoke it. Paired web and desktop clients with
+thread operation access can see the grant and stop it from the thread. Window access is
+granted from the host Mac.
+
 ## Skills
 
 `"disabledSkills": ["grill-me"]` hides those skills from agents on the environment. Use each skill's

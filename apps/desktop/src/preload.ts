@@ -176,6 +176,11 @@ contextBridge.exposeInMainWorld("desktopBridge", {
     ipcRenderer.invoke(IpcChannels.SET_CLIENT_SETTINGS_CHANNEL, settings),
   requestSnapShotPermissions: (includeAccessibility) =>
     ipcRenderer.invoke(IpcChannels.REQUEST_SNAP_SHOT_PERMISSIONS_CHANNEL, includeAccessibility),
+  listComputerUseWindows: (ref) =>
+    ipcRenderer.invoke(IpcChannels.LIST_COMPUTER_USE_WINDOWS_CHANNEL, ref),
+  chooseComputerUseWindow: (input) =>
+    ipcRenderer.invoke(IpcChannels.CHOOSE_COMPUTER_USE_WINDOW_CHANNEL, input),
+  stopComputerUse: (ref) => ipcRenderer.invoke(IpcChannels.STOP_COMPUTER_USE_CHANNEL, ref),
   getSnapShotState: () => ipcRenderer.invoke(IpcChannels.GET_SNAP_SHOT_STATE_CHANNEL),
   setupSnapShot: (action) => ipcRenderer.invoke(IpcChannels.SETUP_SNAP_SHOT_CHANNEL, action),
   previewSnapShotConfig: (request) =>

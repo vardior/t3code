@@ -1,5 +1,10 @@
 import * as Schema from "effect/Schema";
 import type { DatabaseMigrationProgress } from "./server.ts";
+import type {
+  ComputerUseGrantRef,
+  ComputerUseSelectionResult,
+  ComputerUseWindowChoices,
+} from "./desktopComputerUse.ts";
 import type { PreviewCaptureFailureEncoded } from "./previewCapture.ts";
 
 import { SnapShotSource } from "./chatAttachment.ts";
@@ -12,7 +17,7 @@ import type {
 } from "./browserImport.ts";
 import { AuthAccessTokenResult, AuthSessionState } from "./auth.ts";
 import { AdvertisedEndpoint } from "./remoteAccess.ts";
-import { ExecutionEnvironmentDescriptor } from "./environment.ts";
+import { ExecutionEnvironmentDescriptor, type ScopedThreadRef } from "./environment.ts";
 import { type ClientSettings, type QuitConfirmationMode, SnapShotShortcut } from "./settings.ts";
 import type { EditorId } from "./editor.ts";
 import { KeybindingShortcut, type PreviewForwardedShortcut } from "./keybindings.ts";
@@ -1124,6 +1129,13 @@ export const SystemSettingsPaneSchema = Schema.Literals(["full-disk-access"]);
 export type SystemSettingsPane = typeof SystemSettingsPaneSchema.Type;
 
 export interface DesktopBridge {
+  listComputerUseWindows?: (ref: ScopedThreadRef) => Promise<ComputerUseWindowChoices>;
+  chooseComputerUseWindow?: (input: {
+    readonly ref: ScopedThreadRef;
+    readonly handle: string;
+    readonly threadTitle: string;
+  }) => Promise<ComputerUseSelectionResult>;
+  stopComputerUse?: (ref: ComputerUseGrantRef) => Promise<void>;
   getAppBranding: () => DesktopAppBranding | null;
   getDatabaseMigrationProgress?: () => Promise<DatabaseMigrationProgress | null>;
   /** `null` until the desktop host has read the login shell's environment; ask again later. */

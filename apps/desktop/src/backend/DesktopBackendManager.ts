@@ -38,6 +38,7 @@ import { manageTailscaleServe } from "@t3tools/tailscale";
 import * as DesktopObservability from "../app/DesktopObservability.ts";
 import * as DesktopTelemetryPublisher from "../telemetry/DesktopTelemetryPublisher.ts";
 import * as DesktopBrowserHost from "../preview/DesktopBrowserHost.ts";
+import { DesktopComputerUseHost } from "../computerUse/DesktopComputerUseHost.ts";
 import * as DesktopWslEnvironment from "../wsl/DesktopWslEnvironment.ts";
 
 const INITIAL_RESTART_DELAY = Duration.millis(500);
@@ -223,6 +224,7 @@ interface RunBackendProcessOptions extends DesktopBackendStartConfig {
   readonly desktopTelemetryStream: Stream.Stream<Uint8Array>;
   readonly desktopBrowserStream?: Stream.Stream<Uint8Array>;
   readonly onDesktopBrowserCommand?: (line: string) => Effect.Effect<void>;
+  readonly computerUse?: DesktopComputerUseHost["Service"];
   readonly onDesktopTelemetryControl?: (
     message: DesktopTelemetryControlMessageValue,
   ) => Effect.Effect<void>;
@@ -513,6 +515,17 @@ export const runBackendProcess = Effect.fn("runBackendProcess")(function* (
     if (options.bootstrap.desktopBrowserControlFd !== undefined) {
       additionalFds[`fd${options.bootstrap.desktopBrowserControlFd}`] = { type: "output" };
     }
+    if (
+      options.bootstrap.desktopComputerUseFd !== undefined &&
+      options.bootstrap.desktopComputerUseControlFd !== undefined &&
+      options.computerUse !== undefined
+    ) {
+      additionalFds[`fd${options.bootstrap.desktopComputerUseFd}`] = {
+        type: "input",
+        stream: options.computerUse.events,
+      };
+      additionalFds[`fd${options.bootstrap.desktopComputerUseControlFd}`] = { type: "output" };
+    }
   }
   const command = ChildProcess.make(options.executablePath, options.args, {
     cwd: options.cwd,
@@ -604,6 +617,20 @@ export const runBackendProcess = Effect.fn("runBackendProcess")(function* (
       ),
       Effect.forkScoped,
     );
+  }
+  const computerUseFd = options.bootstrap.desktopComputerUseControlFd;
+  const computerUse = options.computerUse;
+  if (computerUseFd !== undefined && computerUse !== undefined) {
+    yield* handle
+      .getOutputFd(computerUseFd)
+      .pipe(
+        Stream.decodeText(),
+        Stream.splitLines,
+        Stream.runForEach(computerUse.handleCommand),
+        Effect.ignore,
+        Effect.ensuring(computerUse.disconnect),
+        Effect.forkScoped,
+      );
   }
   if (options.captureOutput) {
     const outputContext = {
@@ -795,6 +822,7 @@ export const makeBackendInstance = Effect.fn("makeBackendInstance")(function* (
   const backendOutputLog = yield* backendOutputLogFactory.forInstance(spec.id);
   const desktopTelemetryPublisher = yield* DesktopTelemetryPublisher.DesktopTelemetryPublisher;
   const desktopBrowserHost = yield* DesktopBrowserHost.DesktopBrowserHost;
+  const computerUse = yield* Effect.serviceOption(DesktopComputerUseHost);
   const wslEnvironment = yield* DesktopWslEnvironment.DesktopWslEnvironment;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const httpClient = yield* HttpClient.HttpClient;
@@ -1067,6 +1095,7 @@ export const makeBackendInstance = Effect.fn("makeBackendInstance")(function* (
           desktopTelemetryStream: desktopTelemetryPublisher.encoded,
           desktopBrowserStream: desktopBrowserHost.events,
           onDesktopBrowserCommand: desktopBrowserHost.handleCommandLine,
+          ...(Option.isSome(computerUse) ? { computerUse: computerUse.value } : {}),
           onDesktopTelemetryControl: (message) =>
             desktopTelemetryPublisher.handleControlForSource(spec.id, message),
           onStarted: Effect.fn("desktop.backendInstance.onStarted")(function* (pid) {

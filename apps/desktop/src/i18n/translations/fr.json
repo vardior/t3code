@@ -194,5 +194,16 @@
   "699e785bd8e7ccee": "Copier l’adresse e-mail",
   "7b82ecc522028dbb": "Copier l’image",
   "a99041bf11de0677": "Configuration du bureau",
-  "4188ef53a7b02ef1": "Images"
+  "4188ef53a7b02ef1": "Images",
+  "ceb1427f019ed230": "Contrôle de l’ordinateur",
+  "0a081956e3c1426f": "Arrêter le contrôle de l’ordinateur",
+  "09d499a0fa77b153": "Autoriser le contrôle dans cette fenêtre ?",
+  "c59d4d2e3c76f2a1": [
+    "L’agent du fil ",
+    ["thread"],
+    " peut voir la fenêtre ",
+    ["window"],
+    " et y cliquer pendant 15 minutes. Les captures d’écran sont envoyées au fournisseur de l’agent. Vous pouvez couper l’accès depuis le fil."
+  ],
+  "a4620bf76d66be52": "Autoriser"
 }

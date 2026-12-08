@@ -1,3 +1,5 @@
+import { ComputerUseGrant, ComputerUseGrantRef } from "./desktopComputerUse.ts";
+import { OrchestratorMcpFailure } from "./orchestratorMcp.ts";
 import {
   OrchestrationV2SearchThreadError,
   OrchestrationV2SearchThreadInput,
@@ -787,6 +789,8 @@ export const WS_METHODS = {
   subscribeHtmlPreviewTheme: "subscribeHtmlPreviewTheme",
   subscribeDiscoveredLocalServers: "subscribeDiscoveredLocalServers",
   subscribeDeviceState: "subscribeDeviceState",
+  subscribeComputerUse: "subscribeComputerUse",
+  stopComputerUse: "stopComputerUse",
   subscribeServerConfig: "subscribeServerConfig",
   subscribeServerLifecycle: "subscribeServerLifecycle",
   subscribeAuthAccess: "subscribeAuthAccess",
@@ -2295,6 +2299,19 @@ const WsDeviceActionRpc = Rpc.make(WS_METHODS.deviceAction, {
   error: Schema.Union([DeviceError, EnvironmentAuthorizationError]),
 });
 
+const WsSubscribeComputerUseRpc = Rpc.make(WS_METHODS.subscribeComputerUse, {
+  payload: Schema.Struct({ threadId: ThreadId }),
+  success: Schema.NullOr(ComputerUseGrant),
+  error: EnvironmentAuthorizationError,
+  stream: true,
+});
+
+const WsStopComputerUseRpc = Rpc.make(WS_METHODS.stopComputerUse, {
+  payload: Schema.Struct({ threadId: ThreadId, grantId: ComputerUseGrantRef.fields.grantId }),
+  success: Schema.Void,
+  error: Schema.Union([EnvironmentAuthorizationError, OrchestratorMcpFailure]),
+});
+
 const WsSubscribeDeviceStateRpc = Rpc.make(WS_METHODS.subscribeDeviceState, {
   payload: Schema.Struct({}),
   success: DeviceServiceState,
@@ -2939,6 +2956,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsDeviceDetailRpc,
   WsDeviceActionRpc,
   WsSubscribeDeviceStateRpc,
+  WsSubscribeComputerUseRpc,
+  WsStopComputerUseRpc,
   WsSubscribeServerConfigRpc,
   WsSubscribeServerLifecycleRpc,
   WsSubscribeAuthAccessRpc,
