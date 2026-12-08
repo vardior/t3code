@@ -24785,5 +24785,10 @@
   "2327170ae7ae6aa3": "Skonfiguruj sterowanie komputerem",
   "441330581897e213": "Przewodnik konfiguracji Cua Driver",
   "a4a2cdda7aae7907": "Wybierz okno",
-  "9f8b67b09764bc8b": "Wybierz okno Maca, które agent z tego wątku ma widzieć i w którym może klikać."
+  "9f8b67b09764bc8b": "Wybierz okno Maca, które agent z tego wątku ma widzieć i w którym może klikać.",
+  "22bae8cde78d1aac": ["Boty · ", ["count"], " wymaga Twojej uwagi"],
+  "ab6eb377585068a8": ["Nie udało się wczytać botów z ", ["label"]],
+  "6b94d730384e9d1d": "Wczytywanie botów…",
+  "ba2ece50478f0142": [["label"], " nie ma połączenia"],
+  "8d843e158eebe8b3": "Połącz się ponownie, aby wysyłać wiadomości do tych botów."
 }

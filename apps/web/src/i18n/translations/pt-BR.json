@@ -23160,5 +23160,10 @@
   "2327170ae7ae6aa3": "Configurar controle do computador",
   "441330581897e213": "Guia de configuração do Cua Driver",
   "a4a2cdda7aae7907": "Escolher uma janela",
-  "9f8b67b09764bc8b": "Selecione a janela do Mac que o agente desta conversa poderá ver e usar."
+  "9f8b67b09764bc8b": "Selecione a janela do Mac que o agente desta conversa poderá ver e usar.",
+  "22bae8cde78d1aac": ["Bots · ", ["count"], " precisam de você"],
+  "ab6eb377585068a8": ["Não foi possível carregar os bots de ", ["label"]],
+  "6b94d730384e9d1d": "Carregando bots…",
+  "ba2ece50478f0142": [["label"], " está desconectado"],
+  "8d843e158eebe8b3": "Reconecte-se para enviar mensagens a esses bots."
 }

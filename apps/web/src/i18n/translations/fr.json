@@ -23255,5 +23255,10 @@
   "2327170ae7ae6aa3": "Configurer le contrôle de l’ordinateur",
   "441330581897e213": "Guide de configuration de Cua Driver",
   "a4a2cdda7aae7907": "Choisir une fenêtre",
-  "9f8b67b09764bc8b": "Sélectionnez la fenêtre du Mac que l’agent de ce fil pourra voir et utiliser."
+  "9f8b67b09764bc8b": "Sélectionnez la fenêtre du Mac que l’agent de ce fil pourra voir et utiliser.",
+  "22bae8cde78d1aac": ["Bots · ", ["count"], " ont besoin de vous"],
+  "ab6eb377585068a8": ["Impossible de charger les bots de ", ["label"]],
+  "6b94d730384e9d1d": "Chargement des bots…",
+  "ba2ece50478f0142": [["label"], " est déconnecté"],
+  "8d843e158eebe8b3": "Reconnectez-vous pour envoyer des messages à ces bots."
 }

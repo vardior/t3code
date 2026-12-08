@@ -230,6 +230,52 @@ function threadShell(projectId: ProjectId, index: number): EnvironmentThreadShel
   });
 }
 
+it("groups regular Bots threads while keeping bot and needs-you rows visible", async () => {
+  using stack = new DisposableStack();
+  const storageKey = "t3code:sidebar:collapsed-groups";
+  const previous = localStorage.getItem(storageKey);
+  stack.defer(() =>
+    previous === null
+      ? localStorage.removeItem(storageKey)
+      : localStorage.setItem(storageKey, previous),
+  );
+  localStorage.removeItem(storageKey);
+  const web = project("bots-groups");
+  const group = { id: "bots-group-test", name: "Release cleanup" };
+  const first = { ...threadShell(web.id, 21), group };
+  const second = { ...threadShell(web.id, 22), group };
+  const needsYou = { ...threadShell(web.id, 23), group };
+  vi.mocked(useProjects).mockReturnValue([web]);
+  vi.mocked(useQuietThreadShells).mockReturnValue([first, second, needsYou]);
+  vi.mocked(useThreadRouteTarget).mockReturnValue(null);
+  await using screen = await render(
+    <SidebarProvider>
+      <Sidebar
+        routeReveal={{ observedKey: null, pendingKey: null }}
+        mainView={{
+          items: [
+            { thread: needsYou, needsYou: true },
+            { botRow: <li key="release-bot">Release bot</li> },
+            { thread: first },
+            { thread: second },
+          ],
+          fixedHeader: null,
+          states: null,
+        }}
+      />
+    </SidebarProvider>,
+  );
+  const heading = screen.getByRole("button", { name: /^Release cleanup/ });
+  await expect.element(heading).toHaveAttribute("aria-expanded", "true");
+  await expect.element(screen.getByText(first.title, { exact: true })).toBeVisible();
+  await expect.element(screen.getByText(second.title, { exact: true })).toBeVisible();
+  await heading.click();
+  await expect.element(screen.getByText(first.title, { exact: true })).not.toBeInTheDocument();
+  await expect.element(screen.getByText(second.title, { exact: true })).not.toBeInTheDocument();
+  await expect.element(screen.getByText(needsYou.title, { exact: true })).toBeVisible();
+  await expect.element(screen.getByText("Release bot", { exact: true })).toBeVisible();
+});
+
 describe("sidebar render isolation", () => {
   // regression: #33100 Cmd+J re-rendered every sidebar row, which took hundreds of ms with many threads
   it("does not re-render thread rows when a quick Mod shortcut opens and focuses the terminal", async () => {

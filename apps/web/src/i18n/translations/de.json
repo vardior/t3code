@@ -23219,5 +23219,10 @@
   "2327170ae7ae6aa3": "Computersteuerung einrichten",
   "441330581897e213": "Cua-Driver-Einrichtung",
   "a4a2cdda7aae7907": "Fenster auswählen",
-  "9f8b67b09764bc8b": "Wähle das Mac-Fenster aus, das der Agent in diesem Thread sehen und bedienen darf."
+  "9f8b67b09764bc8b": "Wähle das Mac-Fenster aus, das der Agent in diesem Thread sehen und bedienen darf.",
+  "22bae8cde78d1aac": ["Bots · ", ["count"], " brauchen dich"],
+  "ab6eb377585068a8": ["Bots von ", ["label"], " konnten nicht geladen werden"],
+  "6b94d730384e9d1d": "Bots werden geladen…",
+  "ba2ece50478f0142": [["label"], " ist getrennt"],
+  "8d843e158eebe8b3": "Stelle die Verbindung wieder her, um diesen Bots Nachrichten zu senden."
 }

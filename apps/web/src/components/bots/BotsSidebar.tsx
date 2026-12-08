@@ -72,9 +72,10 @@ export function BotsSidebar() {
     <Sidebar
       routeReveal={routeReveal}
       mainView={{
+        searching: searchQuery.length > 0,
         items: entries.map((entry) =>
           entry.kind === "thread"
-            ? { thread: entry.thread }
+            ? { thread: entry.thread, needsYou: entry.attention === "needs-you" }
             : {
                 botRow: (
                   <BotListItem
@@ -113,10 +114,10 @@ export function BotsSidebar() {
                 }}
               >
                 <ArrowLeftIcon />
-                Threads
+                {gt`Threads`}
               </Button>
               <span className="min-w-0 truncate text-sm font-medium">
-                Bots{needsYouCount > 0 ? ` · ${needsYouCount} need you` : ""}
+                {needsYouCount > 0 ? gt`Bots · ${{ count: needsYouCount }} need you` : gt`Bots`}
               </span>
             </div>
             <SidebarThreadHeader
@@ -158,25 +159,26 @@ export function BotsSidebar() {
         ),
         states: (
           <>
-            {queries.map((entry) =>
-              entry.error ? (
+            {queries.map((entry) => {
+              const label = labelByEnvironment.get(entry.environmentId) ?? entry.environmentId;
+              return entry.error ? (
                 <BotsState
                   key={entry.environmentId}
-                  title={`Could not load bots from ${environments.find((environment) => environment.environmentId === entry.environmentId)?.label ?? entry.environmentId}`}
+                  title={gt`Could not load bots from ${{ label }}`}
                   description={entry.error}
                   retry={entry.refresh}
                 />
               ) : entry.isLoading && entry.data === null ? (
-                <BotsState key={entry.environmentId} title="Loading bots…" />
-              ) : null,
-            )}
+                <BotsState key={entry.environmentId} title={gt`Loading bots…`} />
+              ) : null;
+            })}
             {environments
               .filter((environment) => environment.connection.phase !== "connected")
               .map((environment) => (
                 <BotsState
                   key={environment.environmentId}
-                  title={`${environment.label} is disconnected`}
-                  description="Reconnect to message these bots."
+                  title={gt`${{ label: environment.label }} is disconnected`}
+                  description={gt`Reconnect to message these bots.`}
                 />
               ))}
           </>
@@ -236,7 +238,9 @@ function BotListItem({
       <button
         type="button"
         aria-current={selected ? "page" : undefined}
-        aria-label={[name, environmentLabel, detail, time].filter(Boolean).join(", ")}
+        aria-label={[name, environmentLabel, shell?.group?.name, detail, time]
+          .filter(Boolean)
+          .join(", ")}
         className={cn(
           "flex w-full min-w-0 gap-3 rounded-md px-3 text-left hover:bg-accent/60",
           quiet ? "items-center py-1" : "items-start py-2",
@@ -258,6 +262,9 @@ function BotListItem({
             {!quiet ? <span className="size-1.5 shrink-0 rounded-full bg-primary" /> : null}
             {time ? <span className="shrink-0 text-xs text-muted-foreground">{time}</span> : null}
           </span>
+          {shell?.group ? (
+            <span className="block truncate text-xs text-muted-foreground">{shell.group.name}</span>
+          ) : null}
           {detail !== null ? (
             <span className="block truncate text-xs text-foreground">{detail}</span>
           ) : null}

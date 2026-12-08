@@ -11,6 +11,7 @@ import {
   threadsWithoutBotHomes,
   type MainViewBotEntry,
 } from "@t3tools/client-runtime/state/bot-conversation";
+import { threadGroupRows, threadGroups } from "@t3tools/client-runtime/state/thread-groups";
 import type { ThreadMoveDestination } from "../threads/threadOrder";
 import type { LegendListRef } from "@legendapp/list/react-native";
 import { AnimatedLegendList } from "@legendapp/list/reanimated";
@@ -169,12 +170,32 @@ function homeListItems(
     else break;
     shelfStart++;
   }
+  const attentionGroups = new Set<string>();
+  const groupedThreads = entries.flatMap((entry) => {
+    if (entry.kind !== "thread" || !entry.thread.group || !pinnedAndActive.has(entry.thread)) {
+      return [];
+    }
+    if (entry.attention === "needs-you") attentionGroups.add(entry.thread.group.id);
+    return [entry.thread];
+  });
+  const membersByGroup = threadGroups(groupedThreads);
+  const outlines = threadGroupRows(groupedThreads);
   const activityRows = entries.flatMap((entry): HomeContentItem[] => {
     if (entry.kind === "bot") {
       return [{ type: "bot", key: `bot:${entry.environmentId}:${entry.bot.id}`, entry, now }];
     }
-    const row = pinnedAndActive.get(entry.thread);
-    return row === undefined ? [] : [row];
+    const { thread } = entry;
+    const row = pinnedAndActive.get(thread);
+    if (row === undefined) return [];
+    const members =
+      thread.group && !attentionGroups.has(thread.group.id)
+        ? membersByGroup.get(thread.group.id)
+        : null;
+    if (members && members[0] !== thread) return [];
+    return (members ?? [thread]).map((member) => {
+      const item = pinnedAndActive.get(member)!;
+      return { ...item, item: { ...item.item, outline: outlines.get(member) } };
+    });
   });
   return [
     ...pending,

@@ -22993,5 +22993,10 @@
   "2327170ae7ae6aa3": "Konfigurera datorstyrning",
   "441330581897e213": "Installationsguide för Cua Driver",
   "a4a2cdda7aae7907": "Välj ett fönster",
-  "9f8b67b09764bc8b": "Välj vilket Mac-fönster som agenten i den här tråden får se och klicka i."
+  "9f8b67b09764bc8b": "Välj vilket Mac-fönster som agenten i den här tråden får se och klicka i.",
+  "22bae8cde78d1aac": ["Bottar · ", ["count"], " behöver dig"],
+  "ab6eb377585068a8": ["Det gick inte att läsa in bottar från ", ["label"]],
+  "6b94d730384e9d1d": "Läser in bottar…",
+  "ba2ece50478f0142": [["label"], " är frånkopplad"],
+  "8d843e158eebe8b3": "Anslut igen för att skicka meddelanden till de här bottarna."
 }

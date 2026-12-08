@@ -22858,5 +22858,10 @@
   "2327170ae7ae6aa3": "Set up Computer Use",
   "441330581897e213": "Cua Driver setup guide",
   "a4a2cdda7aae7907": "Choose a window",
-  "9f8b67b09764bc8b": "Select the Mac window this thread can see and click."
+  "9f8b67b09764bc8b": "Select the Mac window this thread can see and click.",
+  "22bae8cde78d1aac": ["Bots · ", ["count"], " need you"],
+  "ab6eb377585068a8": ["Could not load bots from ", ["label"]],
+  "6b94d730384e9d1d": "Loading bots…",
+  "ba2ece50478f0142": [["label"], " is disconnected"],
+  "8d843e158eebe8b3": "Reconnect to message these bots."
 }
