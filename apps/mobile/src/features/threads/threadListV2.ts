@@ -921,7 +921,7 @@ export function buildThreadListV2Items(input: {
       outline: orderedPinnedGroups.get(thread),
       variant: parked === undefined ? "card" : "slim",
       snoozed: parked === "snoozed",
-      pinned: true,
+      pinned: thread.pinnedAt != null,
       wokeAt: parked === undefined ? resolveThreadListV2WokeAt(thread, { now }) : null,
       isLast: false,
     });
