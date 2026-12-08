@@ -668,6 +668,10 @@ export function HomeScreen(props: HomeScreenProps) {
     toggleSelection,
     cancelSelection,
     selectionBar,
+    canEditThreadGroup,
+    editThreadGroup,
+    groupEnvironments,
+    groupPicker,
   } = useThreadListSelection({
     selection: props.selection,
     onSelectionChange: props.onSelectionChange,
@@ -741,6 +745,9 @@ export function HomeScreen(props: HomeScreenProps) {
           now={item.now}
           refresh={refresh}
           onSelectBot={handleSelectBot}
+          onEditThreadGroup={
+            item.entry.shell && canEditThreadGroup(item.entry.shell) ? editThreadGroup : undefined
+          }
         />
       );
     }
@@ -840,6 +847,7 @@ export function HomeScreen(props: HomeScreenProps) {
         multiSelected={selectedThreadKeys.has(threadKey)}
         onStartMultiSelect={startSelection}
         onToggleMultiSelect={toggleSelection}
+        onEditThreadGroup={canEditThreadGroup(thread) ? editThreadGroup : undefined}
         fullSwipeWidth={fullSwipeWidth}
         onNewThreadOnBranch={props.onNewThreadOnBranch}
         thread={thread}
@@ -933,6 +941,7 @@ export function HomeScreen(props: HomeScreenProps) {
     titleRegenerationEnvironmentIds,
     snoozePresetsByEnvironmentId,
     rowPermissionsByEnvironmentId,
+    groupEnvironments,
     environmentLabelsById,
     searchQuery: props.searchQuery,
     selectedThreadKey,
@@ -956,12 +965,15 @@ export function HomeScreen(props: HomeScreenProps) {
       : (environmentLabelsById.get(props.selectedEnvironmentId) ?? "this environment");
   const emptyState = deriveHomeEmptyState(props.catalogState, props.projects.length, m);
   const bottomNotice = (
-    <ThreadUndoNotice
-      visible={props.visible}
-      onOpenThread={props.onOpenThread}
-      onClearanceChange={setNoticeClearance}
-      selectionBar={selectionBar}
-    />
+    <>
+      <ThreadUndoNotice
+        visible={props.visible}
+        onOpenThread={props.onOpenThread}
+        onClearanceChange={setNoticeClearance}
+        selectionBar={selectionBar}
+      />
+      {groupPicker}
+    </>
   );
 
   if (!hasAnyThreads && !hasBots) {

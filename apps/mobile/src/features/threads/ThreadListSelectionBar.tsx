@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import type { MenuAction } from "@react-native-menu/menu";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
@@ -42,6 +43,7 @@ import {
   type HardwareKeyboardCommand,
 } from "../keyboard/hardwareKeyboardCommands";
 import { CustomSnoozeSheet } from "./CustomSnoozeSheet";
+import { ThreadGroupPicker, threadGroupingEnvironmentsAtom } from "./ThreadGroupPicker";
 import {
   resolveThreadListV2SnoozeMenuSelection,
   resolveThreadListV2SnoozePresets,
@@ -101,8 +103,26 @@ export function useThreadListSelection(input: {
   readonly toggleSelection: (thread: EnvironmentThreadShell) => void;
   readonly cancelSelection: () => void;
   readonly selectionBar: ReactNode;
+  readonly groupPicker: ReactNode;
+  readonly groupEnvironments: ReadonlySet<EnvironmentId>;
+  readonly canEditThreadGroup: (thread: EnvironmentThreadShell) => boolean;
+  readonly editThreadGroup: (thread: EnvironmentThreadShell) => void;
 } {
   const m = useMessages();
+  const groupEnvironments = useAtomValue(threadGroupingEnvironmentsAtom);
+  const [groupTargets, setGroupTargets] = useState<{
+    readonly threads: readonly EnvironmentThreadShell[];
+    readonly bulk: boolean;
+  } | null>(null);
+  const canEditThreadGroup = (thread: EnvironmentThreadShell) =>
+    groupEnvironments.has(thread.environmentId) &&
+    (
+      input.rowPermissionsByEnvironmentId.get(thread.environmentId) ??
+      DEFAULT_THREAD_ROW_PERMISSIONS
+    ).canOperateThread;
+  const editThreadGroup = useStableCallback((thread: EnvironmentThreadShell) => {
+    if (canEditThreadGroup(thread)) setGroupTargets({ threads: [thread], bulk: false });
+  });
 
   const { active, selection, onSelectionChange } = input;
   const visibleKeys = input.visibleThreads.map(threadSelectionKey);
@@ -280,6 +300,11 @@ export function useThreadListSelection(input: {
       onMarkUnread={handleMarkUnread}
       onArchive={handleArchive}
       onDelete={handleDelete}
+      onGroup={
+        !deleting && selectedThreads.length > 0 && selectedThreads.every(canEditThreadGroup)
+          ? () => setGroupTargets({ threads: selectedThreads, bulk: true })
+          : undefined
+      }
     />
   ) : null;
 
@@ -290,6 +315,20 @@ export function useThreadListSelection(input: {
     toggleSelection,
     cancelSelection,
     selectionBar,
+    canEditThreadGroup,
+    editThreadGroup,
+    groupEnvironments,
+    groupPicker:
+      active && groupTargets !== null ? (
+        <ThreadGroupPicker
+          threads={groupTargets.threads}
+          onClose={() => setGroupTargets(null)}
+          onComplete={() => {
+            setGroupTargets(null);
+            if (groupTargets.bulk) cancelSelection();
+          }}
+        />
+      ) : null,
   };
 }
 
@@ -322,6 +361,7 @@ function ThreadListSelectionBar(props: {
   readonly onMarkUnread: () => void;
   readonly onArchive: () => void;
   readonly onDelete: () => void;
+  readonly onGroup?: (() => void) | undefined;
 }) {
   const gt = useGT();
   const { colorScheme } = useControlTheme();
@@ -425,6 +465,7 @@ function ThreadListSelectionBar(props: {
   const secondaryLabel = secondaryIsWake ? wakeLabel : snoozeLabel;
 
   const moreMenuActions: MenuAction[] = [
+    ...(props.onGroup ? [{ id: "group", title: gt`Edit thread group`, image: "folder" }] : []),
     ...(plan.primaryAction !== "unsettle" && plan.unsettle.length > 0
       ? [{ id: "unsettle", title: unsettleLabel, image: "arrow.uturn.backward" }]
       : []),
@@ -478,6 +519,7 @@ function ThreadListSelectionBar(props: {
     else if (event === "mark-unread") props.onMarkUnread();
     else if (event === "archive") props.onArchive();
     else if (event === "delete") props.onDelete();
+    else if (event === "group") props.onGroup?.();
     else if (event.startsWith("snooze:")) handleSnoozeEvent(event);
   };
 

@@ -13818,5 +13818,14 @@
   "7c7b35f036c3d073": ["Runs when ", ["command"], " prints"],
   "f5fbf4303cbadcd9": "Inga öppna ärenden.",
   "d7d74ac6a9f96f6a": "Stoppa",
-  "05a8008ad2cce956": "Stoppa arbetet"
+  "05a8008ad2cce956": "Stoppa arbetet",
+  "eed01f467927c37a": "Redigera trådgrupp",
+  "109d9b2e249f0b3b": "Vissa trådar kunde inte uppdateras",
+  "acddde18cffaf642": "Flytta till grupp",
+  "3f6d72fd4277b411": "Lägg till i grupp",
+  "1d712cbfb1c36bc6": "Gruppnamn",
+  "17a26127d9e6c769": "Skapa grupp",
+  "78b96e6088c4cb45": "Ta bort från grupp",
+  "c15e52da0ef2e91b": "Flytta till grupp…",
+  "f6781685f0d26730": "Lägg till i grupp…"
 }

@@ -1095,6 +1095,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   readonly multiSelected?: boolean;
   readonly onStartMultiSelect?: (thread: EnvironmentThreadShell) => void;
   readonly onToggleMultiSelect?: (thread: EnvironmentThreadShell) => void;
+  readonly onEditThreadGroup?: ((thread: EnvironmentThreadShell) => void) | undefined;
   readonly fullSwipeWidth?: number;
   readonly onSelectThread: (thread: EnvironmentThreadShell) => void;
   readonly onOpenThreadPullRequests: (
@@ -1164,6 +1165,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
     onMoveThread,
     onStartMultiSelect,
     onToggleMultiSelect,
+    onEditThreadGroup,
   } = props;
   const snoozedRow = props.snoozed === true;
   const pinnedRow = props.pinned === true;
@@ -1525,6 +1527,15 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
             },
           ]
         : []),
+      ...(onEditThreadGroup
+        ? [
+            {
+              id: "group",
+              title: thread.group ? gt`Move to group…` : gt`Add to group…`,
+              image: "folder",
+            },
+          ]
+        : []),
       { id: "copy-thread", title: gt`Copy thread`, image: "text.bubble" },
       { id: "copy-thread-id", title: gt`Copy thread ID`, image: "doc.on.doc" },
       ...(canShareWithGuest
@@ -1644,6 +1655,8 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
     gt,
     m,
     swipeActions.secondary,
+    onEditThreadGroup,
+    thread.group,
     thread.branch,
     titleMenuItems,
   ]);
@@ -1651,6 +1664,10 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
     ({ nativeEvent }: { readonly nativeEvent: { readonly event: string } }) => {
       if (nativeEvent.event === "select") {
         onStartMultiSelect?.(thread);
+        return;
+      }
+      if (nativeEvent.event === "group") {
+        onEditThreadGroup?.(thread);
         return;
       }
       if (nativeEvent.event === "new-thread-on-branch") onNewThreadOnBranch(thread);
@@ -1732,6 +1749,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
       m,
       onNewThreadOnBranch,
       onStartMultiSelect,
+      onEditThreadGroup,
       thread,
       navigation,
       handleArchive,

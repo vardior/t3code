@@ -13753,5 +13753,14 @@
   "7c7b35f036c3d073": ["Runs when ", ["command"], " prints"],
   "f5fbf4303cbadcd9": "No open items.",
   "d7d74ac6a9f96f6a": "Stop",
-  "05a8008ad2cce956": "Stop working"
+  "05a8008ad2cce956": "Stop working",
+  "eed01f467927c37a": "Edit thread group",
+  "109d9b2e249f0b3b": "Some threads could not be updated",
+  "acddde18cffaf642": "Move to group",
+  "3f6d72fd4277b411": "Add to group",
+  "1d712cbfb1c36bc6": "Group name",
+  "17a26127d9e6c769": "Create group",
+  "78b96e6088c4cb45": "Remove from group",
+  "c15e52da0ef2e91b": "Move to group…",
+  "f6781685f0d26730": "Add to group…"
 }

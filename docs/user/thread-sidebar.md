@@ -60,7 +60,7 @@ Enable **Settings → Labs → Thread groups** for each machine. The setting bel
 
 While the setting is off for a machine, its threads list as normal threads on every device, and its agents cannot see or change groups. The threads keep their groups, which show again when you turn the setting on. A group with threads on several machines shows only the threads from machines that have it on.
 
-Mobile shows groups. Create and edit them on web or desktop. Threads on a machine with an older server cannot join a group until you update it. Rename and ungroup do not reach archived threads, or older settled threads this device has not loaded.
+On mobile, press and hold a thread and choose **Add to group** or **Move to group**. Use **Select** and the selection toolbar’s **⋯** menu to group several threads at once. Type a name to create a group or pick an existing group. To take threads out of a group, open the picker again and choose **Remove from group**. In Bots, press and hold a bot row to group its home thread. Threads on a machine with an older server cannot join a group until you update it. Rename and ungroup do not reach archived threads, or older settled threads this device has not loaded.
 
 ### Group threads by project (beta)
 

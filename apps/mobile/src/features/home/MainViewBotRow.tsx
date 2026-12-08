@@ -2,6 +2,7 @@ import {
   botThreadShellStatus,
   type MainViewBotEntry,
 } from "@t3tools/client-runtime/state/bot-conversation";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { countOpenItems } from "@t3tools/client-runtime/state/open-items";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { n, part, plural, useGT, useMessages } from "gt-react-native";
@@ -18,12 +19,14 @@ export function MainViewBotRow({
   environmentLabel,
   refresh,
   onSelectBot,
+  onEditThreadGroup,
 }: {
   readonly entry: MainViewBotEntry;
   readonly now: number;
   readonly environmentLabel: string | undefined;
   readonly refresh: () => void;
   readonly onSelectBot: (environmentId: EnvironmentId, botId: string) => void;
+  readonly onEditThreadGroup?: ((thread: EnvironmentThreadShell) => void) | undefined;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -48,10 +51,20 @@ export function MainViewBotRow({
   const name = bot.paused ? gt`${{ name: bot.name }} · paused` : bot.name;
   const time = working ? gt`working…` : activityAt === null ? "" : relativeTime(activityAt, now, m);
   const hue = [...bot.name].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 360, 7);
+  const editGroup = shell && onEditThreadGroup ? () => onEditThreadGroup(shell) : undefined;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[name, environmentLabel, detail, time].filter(Boolean).join(", ")}
+      accessibilityLabel={[name, environmentLabel, shell?.group?.name, detail, time]
+        .filter(Boolean)
+        .join(", ")}
+      accessibilityActions={
+        editGroup ? [{ name: "editGroup", label: gt`Edit thread group` }] : undefined
+      }
+      onAccessibilityAction={(event) => {
+        if (event.nativeEvent.actionName === "editGroup") editGroup?.();
+      }}
+      onLongPress={editGroup}
       className={cn(
         "flex-row gap-3 px-4 active:opacity-70",
         quiet ? "items-center py-1" : "items-start py-2",
@@ -80,6 +93,11 @@ export function MainViewBotRow({
           {!quiet ? <View className="size-1.5 rounded-full bg-primary" /> : null}
           {time ? <Text className="text-xs text-foreground-muted">{time}</Text> : null}
         </View>
+        {shell?.group ? (
+          <Text numberOfLines={1} className="text-xs text-foreground-muted">
+            {shell.group.name}
+          </Text>
+        ) : null}
         {detail !== null ? (
           <Text numberOfLines={1} className="text-xs text-foreground">
             {detail}

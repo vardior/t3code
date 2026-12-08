@@ -405,20 +405,29 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
   const visibleThreads = threadListV2Items.flatMap((item) =>
     item.type === "v2-thread" ? [item.item.thread] : [],
   );
-  const { selectionMode, selectedThreadKeys, startSelection, toggleSelection, selectionBar } =
-    useThreadListSelection({
-      selection: effectiveSelection,
-      onSelectionChange: setSelection,
-      visibleThreads,
-      active: listActive,
-      now,
-      listEnvironments,
-      rowPermissionsByEnvironmentId,
-      resolvedSnoozePresets,
-      queuedThreadKeys,
-      actions: threadListActions,
-      onBeforeEnterSelection: () => openSwipeableRef.current?.close(),
-    });
+  const {
+    selectionMode,
+    selectedThreadKeys,
+    startSelection,
+    toggleSelection,
+    selectionBar,
+    canEditThreadGroup,
+    editThreadGroup,
+    groupEnvironments,
+    groupPicker,
+  } = useThreadListSelection({
+    selection: effectiveSelection,
+    onSelectionChange: setSelection,
+    visibleThreads,
+    active: listActive,
+    now,
+    listEnvironments,
+    rowPermissionsByEnvironmentId,
+    resolvedSnoozePresets,
+    queuedThreadKeys,
+    actions: threadListActions,
+    onBeforeEnterSelection: () => openSwipeableRef.current?.close(),
+  });
   const baseListItems: readonly Exclude<SidebarListItem, ThreadListV2ShelfSpacerItem>[] =
     settledShelfExpanded && threadListV2Layout.hiddenSettledCount > 0
       ? [
@@ -530,6 +539,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     titleRegenerationEnvironmentIds,
     snoozePresetsByEnvironmentId,
     rowPermissionsByEnvironmentId,
+    groupEnvironments,
     threadSearchMatchByKey,
     rowLayout,
   };
@@ -598,6 +608,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             multiSelected={selectedThreadKeys.has(threadKey)}
             onStartMultiSelect={startSelection}
             onToggleMultiSelect={toggleSelection}
+            onEditThreadGroup={canEditThreadGroup(thread) ? editThreadGroup : undefined}
             onNewThreadOnBranch={props.onNewThreadOnBranch}
             thread={thread}
             variant={item.item.variant}
@@ -873,6 +884,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             onClearanceChange={setNoticeClearance}
             selectionBar={selectionBar}
           />
+          {groupPicker}
         </View>
       </>
     );
@@ -940,6 +952,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
         onClearanceChange={setNoticeClearance}
         selectionBar={selectionBar}
       />
+      {groupPicker}
     </View>
   );
 }

@@ -13968,5 +13968,14 @@
   "7c7b35f036c3d073": ["Runs when ", ["command"], " prints"],
   "f5fbf4303cbadcd9": "No hay asuntos pendientes.",
   "d7d74ac6a9f96f6a": "Detener",
-  "05a8008ad2cce956": "Detener el trabajo"
+  "05a8008ad2cce956": "Detener el trabajo",
+  "eed01f467927c37a": "Editar grupo de hilos",
+  "109d9b2e249f0b3b": "No se pudieron actualizar algunos hilos",
+  "acddde18cffaf642": "Mover a un grupo",
+  "3f6d72fd4277b411": "Añadir a un grupo",
+  "1d712cbfb1c36bc6": "Nombre del grupo",
+  "17a26127d9e6c769": "Crear grupo",
+  "78b96e6088c4cb45": "Quitar del grupo",
+  "c15e52da0ef2e91b": "Mover a un grupo…",
+  "f6781685f0d26730": "Añadir a un grupo…"
 }
