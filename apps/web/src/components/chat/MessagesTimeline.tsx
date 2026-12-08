@@ -162,6 +162,8 @@ import { useThreadFindPositionReader } from "./useThreadFindPositionReader";
 import { ThreadActivityAnnouncer } from "./ThreadActivityAnnouncer";
 import { useStableHandoffRuns, useIncrementalTimelineRows, useStableRows } from "./useTimelineRows";
 import { useClientSettings } from "../../hooks/useSettings";
+import { useAtomValue } from "@effect/atom-react";
+import { serverEnvironment } from "../../state/server";
 
 function timelineListStateFor(identity: string): {
   readonly identity: string;
@@ -260,6 +262,7 @@ interface MessagesTimelineProps {
     citation: AssistantCitation,
     sourceAnchor: AssistantCitationSourceAnchor,
   ) => boolean;
+  onAskAssistantTextInSideChat?: (citation: AssistantCitation) => void;
   onReplyToResponse?: TimelineRowSharedState["onReplyToResponse"];
   isWorking: boolean;
   /** The thread is catching up from a cached copy, whose working state may be stale. */
@@ -397,6 +400,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   citationRequest = null,
   citationHistory = CITED_HISTORY_LOADING,
   onCiteAssistantText,
+  onAskAssistantTextInSideChat,
   onReplyToResponse,
   isWorking,
   syncing = false,
@@ -470,6 +474,9 @@ const ConversationTimeline = memo(function ConversationTimeline({
   topFadeEnabled = false,
   historyControls,
 }: MessagesTimelineProps) {
+  const windowsHost =
+    useAtomValue(serverEnvironment.configValueAtom(activeThreadEnvironmentId))?.environment.platform
+      .os === "windows";
   const gt = useGT();
   const canvas = use(ChatCanvasTimelineContext);
   const previewEndInset = canvas?.previewEndInset;
@@ -1334,6 +1341,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     markdownCwd,
     resolvedTheme,
     workspaceRoot,
+    windowsHost,
     skills,
     runs,
     activeThreadEnvironmentId,
@@ -1405,6 +1413,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
       level={screenReaderAnnouncements}
       entries={screenReaderAnnouncements === "status" ? EMPTY_TIMELINE_ENTRIES : timelineEntries}
       workspaceRoot={workspaceRoot}
+      windowsHost={windowsHost}
     />
   );
   const listHeaderLeadingContent =
@@ -1710,11 +1719,15 @@ const ConversationTimeline = memo(function ConversationTimeline({
             className="relative h-full min-h-0"
             data-assistant-citation-viewport="true"
           >
-            {(onCiteAssistantText || readFromHere) && citationThreadRef ? (
+            {(onCiteAssistantText || onAskAssistantTextInSideChat || readFromHere) &&
+            citationThreadRef ? (
               <AssistantSelectionToolbar
                 viewport={timelineViewportElement}
                 threadRef={citationThreadRef}
                 {...(onCiteAssistantText ? { onCite: onCiteAssistantText } : {})}
+                {...(onAskAssistantTextInSideChat
+                  ? { onAskInSideChat: onAskAssistantTextInSideChat }
+                  : {})}
                 {...(readFromHere ? { readFromHere } : {})}
               />
             ) : null}

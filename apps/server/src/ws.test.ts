@@ -1610,7 +1610,7 @@ const layerUnusedConfigRpcServices = Layer.mergeAll(
   Layer.mock(Bots.BotService)({}),
   Layer.mock(BotRouter.BotRouter)({}),
   Layer.mock(OpenItemService.OpenItemService)({}),
-  Layer.succeed(BuiltInDrivers.SourceControlDrivers, []),
+  Layer.mock(BuiltInDrivers.SourceControlDrivers)({ kinds: [], loaded: () => [] }),
   Layer.mock(DocumentText.DocumentText)({}),
   Layer.mock(ServerSecretStore.ServerSecretStore)({}),
   Layer.mock(SecretCheck.SecretCheck)({}),
