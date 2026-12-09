@@ -35,8 +35,10 @@ import * as EventStore from "./EventStore.ts";
 import * as TestClock from "effect/testing/TestClock";
 import { McpSchema, McpServer } from "effect/ai";
 
+import * as BotService from "../bots/BotService.ts";
 import * as McpHttpServer from "../mcp/McpHttpServer.ts";
 import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
+import * as OpenItemService from "../openItems/OpenItemService.ts";
 import * as HandoffTestkit from "../peer/handoff/ThreadHandoff.testkit.ts";
 import * as PeerForwarding from "../peer/PeerForwarding.ts";
 import * as PeerLinkRequests from "../peer/PeerLinkRequests.ts";
@@ -1989,6 +1991,8 @@ it.effect.each([
         Layer.provideMerge(CommandReceiptStore.layer.pipe(Layer.provide(layerDatabase))),
       );
       const layerMcp = McpHttpServer.layerOrchestratorToolkit.pipe(
+        Layer.provide(Layer.mock(BotService.BotService)({})),
+        Layer.provide(Layer.mock(OpenItemService.OpenItemService)({})),
         Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
         Layer.provide(Layer.mock(ThreadLaunchService.ThreadLaunchService)({})),
         Layer.provide(Layer.mock(GitVcsDriver.GitVcsDriver)({})),

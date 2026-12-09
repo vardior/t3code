@@ -882,6 +882,7 @@ it.effect.each([
       const sending = yield* Deferred.make<void>();
       const retargeted = yield* Deferred.make<void>();
       const layer = ScheduledTaskService.layer.pipe(
+        Layer.provide(NodeServices.layer),
         Layer.provide(
           Layer.mergeAll(
             ManagedPolicy.layerTest(),
