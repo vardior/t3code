@@ -1136,6 +1136,13 @@ export interface DesktopBridge {
     readonly threadTitle: string;
   }) => Promise<ComputerUseSelectionResult>;
   stopComputerUse?: (ref: ComputerUseGrantRef) => Promise<void>;
+  isCustomFrontend?: () => boolean;
+  restoreBundledFrontend?: () => Promise<void>;
+  readonly connectConfig?: {
+    readonly clerkPublishableKey: string;
+    readonly clerkJwtTemplate: string;
+    readonly relayUrl: string;
+  } | null;
   getAppBranding: () => DesktopAppBranding | null;
   getDatabaseMigrationProgress?: () => Promise<DatabaseMigrationProgress | null>;
   /** `null` until the desktop host has read the login shell's environment; ask again later. */
