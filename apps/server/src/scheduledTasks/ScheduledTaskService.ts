@@ -306,6 +306,11 @@ export class ScheduledTaskService extends Context.Service<
   {
     readonly withBotPauseLock: <A, E, R>(effect: Effect.Effect<A, E, R>) => Effect.Effect<A, E, R>;
     readonly list: () => Effect.Effect<ScheduledTaskListResult, ScheduledTaskError>;
+    readonly find: (id: ScheduledTaskId) => Effect.Effect<ScheduledTask | null, ScheduledTaskError>;
+    /** Like `find`, but waits out a run in progress so `nextRunAt` reflects its completion. */
+    readonly findSettled: (
+      id: ScheduledTaskId,
+    ) => Effect.Effect<ScheduledTask | null, ScheduledTaskError>;
     readonly subscribeList: () => Stream.Stream<ScheduledTaskListResult, ScheduledTaskError>;
     readonly upsert: (
       input: ScheduledTaskUpsertInput,
@@ -765,6 +770,19 @@ export const layer = Layer.effect(
       if (row === undefined) return null;
       return withPolicy(yield* decodeRow(row, yield* readWebhookOrigin));
     });
+
+    // A run's turn can finish before runTask records it, so wait for the completion write.
+    const findSettled = Effect.fn("ScheduledTaskService.findSettled")(function* (
+      id: ScheduledTaskId,
+    ) {
+      // Subscribe before reading so a write between the read and the wait still wakes it.
+      const subscription = yield* PubSub.subscribe(changesPubSub);
+      while (true) {
+        const task = yield* findTask(id);
+        if (task?.lastRunStatus !== "running") return task;
+        yield* PubSub.take(subscription);
+      }
+    }, Effect.scoped);
 
     const findWebhookCredentials = (id: ScheduledTaskId) =>
       getRows(id).pipe(
@@ -1673,9 +1691,11 @@ ${checkOutput}`
               Effect.catch((cause) =>
                 Effect.logWarning("Scheduled task run failed", { taskId: task.id, cause }),
               ),
-              Effect.forkIn(serviceScope),
+              // Not awaited: a dispatch that never returns would hold the scheduler's
+              // permit and stop every other task. activeRuns keeps a task to one run.
+              Effect.forkIn(serviceScope, { startImmediately: true }),
             ),
-          { concurrency: 8, discard: true },
+          { discard: true },
         );
       },
     );
@@ -3120,6 +3140,8 @@ ${checkOutput}`
     return ScheduledTaskService.of({
       withBotPauseLock,
       list,
+      find: findTask,
+      findSettled,
       subscribeList,
       upsert,
       setEnabled,
