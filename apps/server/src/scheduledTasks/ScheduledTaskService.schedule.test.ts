@@ -568,6 +568,13 @@ it.effect("a dispatch that never returns does not stop other due tasks", () =>
       // Both are due within one tick; the first one's launch never returns.
       for (let minute = 0; minute < 5; minute++) yield* TestClock.adjust("61 seconds");
       expect(yield* Ref.get(launched)).toContain("Healthy");
-    }).pipe(Effect.provide(ScheduledTaskService.layer.pipe(Layer.provide(layerDependencies))));
+    }).pipe(
+      Effect.provide(
+        ScheduledTaskService.layer.pipe(
+          Layer.provide(NodeServices.layer),
+          Layer.provide(layerDependencies),
+        ),
+      ),
+    );
   }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
 );
