@@ -4075,7 +4075,9 @@ export default function ChatView(props: ChatViewProps) {
                 parentThreadLink={headerParentThreadLink}
                 onOpenThread={onOpenRelatedThreadStable}
                 rightPanelOpen={inlineRightPanelOwnsTitleBar}
-                {...(poppedOut ? {} : { onNewThreadInProject: handleNewThreadInActiveProjectStable })}
+                {...(poppedOut
+                  ? {}
+                  : { onNewThreadInProject: handleNewThreadInActiveProjectStable })}
                 {...(activeDraftLogicalProjectKey
                   ? { onOpenProjectSettings: handleOpenDraftProjectSettingsStable }
                   : {})}

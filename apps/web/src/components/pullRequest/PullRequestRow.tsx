@@ -147,16 +147,17 @@ function PullRequestRowImpl({
           number={
             <PullRequestNumberLink detail={entry} className={PULL_REQUEST_ROW_NUMBER_CLASS} />
           }
-          title={
+          title={entry.title}
+          renderTitle={(title) => (
             <button
               type="button"
               aria-current={selected ? "true" : undefined}
               data-pr-row-select
-              className="max-w-full cursor-pointer truncate text-left align-top outline-none"
+              className="max-w-full cursor-pointer truncate text-start align-top outline-none"
             >
-              {entry.title}
+              {title}
             </button>
-          }
+          )}
           signals={
             <>
               {entry.visibility === "private" ? (

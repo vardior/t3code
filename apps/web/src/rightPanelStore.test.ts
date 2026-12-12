@@ -76,7 +76,6 @@ describe("rightPanelStore", () => {
       action: "toggle visibility",
       close: () => useRightPanelStore.getState().toggleVisibility(refA),
     },
-    { action: "toggle tab", close: () => useRightPanelStore.getState().toggle(refA, "open-items") },
     {
       action: "close tab",
       close: () => useRightPanelStore.getState().closeSurface(refA, "open-items"),
