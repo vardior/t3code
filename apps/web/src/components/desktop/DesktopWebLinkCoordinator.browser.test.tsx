@@ -12,6 +12,7 @@ const state = vi.hoisted(() => ({
   preview: vi.fn(),
   openLink: vi.fn(async () => undefined),
   navigate: vi.fn(async (): Promise<void> => undefined),
+  pushHistory: vi.fn(),
   openScratchProject: vi.fn(async () => null),
   confirm: vi.fn(async (_message: string) => true),
   connectPairing: vi.fn(async (_input: { pairingUrl: string }) => ({ _tag: "Success" })),
@@ -25,6 +26,7 @@ vi.mock(import("@tanstack/react-router"), async (original) => ({
   useNavigate: (() => state.navigate) as never,
   useRouter: (() => ({
     navigate: state.navigate,
+    history: { push: state.pushHistory },
     subscribe: () => () => undefined,
     state: { matches: [{ params: state.routeParams }] },
   })) as never,
@@ -205,13 +207,15 @@ it("sends a Needs User link through copied-thread routing and preserves prompt l
   setup();
   await using _coordinator = await mount(
     "t3code://threads/local/mcp%3Abot-home",
-    "t3code://threads/local/mcp%3Abot-home?prompt=Continue",
+    "t3code://threads/local/mcp%3Abot-home?prompt=Continue%20%22exactly%22+as+typed",
   );
   await vi.waitFor(() => {
-    expect(state.navigate.mock.calls).toEqual([
-      [{ href: "/threads/local/mcp%3Abot-home" }],
-      [{ href: "/local/mcp%3Abot-home?prompt=Continue" }],
-    ]);
+    expect(state.navigate).toHaveBeenCalledExactlyOnceWith({
+      href: "/threads/local/mcp%3Abot-home",
+    });
+    expect(state.pushHistory).toHaveBeenCalledExactlyOnceWith(
+      "/local/mcp%3Abot-home?prompt=Continue%20%22exactly%22+as+typed",
+    );
   });
 });
 

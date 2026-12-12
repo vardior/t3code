@@ -1458,13 +1458,6 @@ export default function Sidebar({
     : sidebarSnoozedThreadKeys;
 
   const setThreadGroups = useSetThreadGroups();
-  const logicalProjectKeys = new Map(
-    projectGroups.flatMap((project) =>
-      project.memberProjectRefs.map(
-        (ref) => [`${ref.environmentId}:${ref.projectId}`, project.projectKey] as const,
-      ),
-    ),
-  );
   const mainGroupedSections = new Map<SidebarSection, EnvironmentThreadShell[]>();
   const mainAttentionGroups = new Set<string>();
   if (mainView && !mainView.searching) {
@@ -1495,7 +1488,6 @@ export default function Sidebar({
         ],
     routeKey: routeRowThreadKey,
     threadKeys: mainThreadByKey ? [...mainThreadByKey.keys()] : sidebarOrderedThreadKeys,
-    projects: logicalProjectKeys,
     settledThreads,
   });
   const mainRows = mainView?.items.flatMap(
@@ -3581,7 +3573,6 @@ export default function Sidebar({
         }
         thread={thread}
         variant={rowVariant}
-        showsModelName={outline?.differences.model}
         lastInGroup={outline?.collapsed === true || outline?.members.at(-1) === thread}
         followsGroupDrag={outline !== undefined && outline === draggedOutline}
         dragInGroup={
@@ -3590,7 +3581,7 @@ export default function Sidebar({
             : null
         }
         activeGroup={outline?.active}
-        layout={outline?.differences.layout ?? rowLayout}
+        layout={rowLayout}
         section={section}
         navigationParent={
           outline?.id ??

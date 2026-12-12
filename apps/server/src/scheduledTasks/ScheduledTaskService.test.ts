@@ -1141,6 +1141,7 @@ it.effect("a task paused while the scheduler checks for a queued run does not st
             isScratchProject: () => Effect.succeed(false),
           }),
           NodeCrypto.layer,
+          NodeServices.layer,
           Layer.succeed(Scheduler.Scheduler, {
             register: <E, R>(name: string, work: Effect.Effect<void, E, R>) =>
               name === "scheduled-tasks"

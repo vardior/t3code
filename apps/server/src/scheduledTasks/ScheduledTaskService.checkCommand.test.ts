@@ -20,10 +20,14 @@ import * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import * as SecretRequests from "../secrets/SecretRequests.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
+import * as ProcessRunner from "../processRunner.ts";
 import * as Scheduler from "../scheduling/Scheduler.ts";
 import * as ScheduledTaskService from "./ScheduledTaskService.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
 
+const layerScheduledTaskWithRunner = ScheduledTaskService.layer.pipe(
+  Layer.provide(ProcessRunner.layer),
+);
 const decodeUpsertInput = Schema.decodeUnknownEffect(ScheduledTaskUpsertInput);
 
 const insertCheckedTask = (
@@ -85,7 +89,7 @@ it.effect(
         Effect.gen(function* () {
           const context = yield* Layer.build(
             Layer.provideMerge(
-              ScheduledTaskService.layer.pipe(
+              layerScheduledTaskWithRunner.pipe(
                 Layer.provide(ManagedPolicy.layerTest()),
                 Layer.provide(NodeServices.layer),
               ),
@@ -196,7 +200,7 @@ it.effect("an edit that omits the check command keeps it, and null removes it", 
     assert.isUndefined((yield* service.list()).tasks[0]?.checkCommand);
   }).pipe(
     Effect.provide(
-      ScheduledTaskService.layer.pipe(
+      layerScheduledTaskWithRunner.pipe(
         Layer.provide(ManagedPolicy.layerTest()),
         Layer.provide(NodeServices.layer),
         Layer.provide(
@@ -234,7 +238,7 @@ it.effect("Run now starts the turn even when the check is quiet", () =>
       yield* Effect.exit(service.runNow({ id: ScheduledTaskId.make("manual") }));
     }).pipe(
       Effect.provide(
-        ScheduledTaskService.layer.pipe(
+        layerScheduledTaskWithRunner.pipe(
           Layer.provide(ManagedPolicy.layerTest()),
           Layer.provide(NodeServices.layer),
           Layer.provide(
@@ -277,7 +281,7 @@ it.effect("an approval-required task fails without executing its check", () =>
       return yield* service.runNow({ id: ScheduledTaskId.make("restricted") });
     }).pipe(
       Effect.provide(
-        ScheduledTaskService.layer.pipe(
+        layerScheduledTaskWithRunner.pipe(
           Layer.provide(ManagedPolicy.layerTest()),
           Layer.provide(
             Layer.mergeAll(
@@ -372,7 +376,7 @@ it.effect(
         assert.deepEqual(yield* Ref.get(launched), ["fast", "slow"]);
       }).pipe(
         Effect.provide(
-          ScheduledTaskService.layer.pipe(
+          layerScheduledTaskWithRunner.pipe(
             Layer.provide(ManagedPolicy.layerTest()),
             Layer.provide(
               Layer.mergeAll(
@@ -439,7 +443,7 @@ it.effect("a task paused during its check does not dispatch or record a wake", (
       assert.equal(persisted?.runCount, 0);
     }).pipe(
       Effect.provide(
-        ScheduledTaskService.layer.pipe(
+        layerScheduledTaskWithRunner.pipe(
           Layer.provide(ManagedPolicy.layerTest()),
           Layer.provide(
             Layer.mergeAll(

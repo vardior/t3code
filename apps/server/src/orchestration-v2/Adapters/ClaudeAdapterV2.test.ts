@@ -6820,7 +6820,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
         Effect.scoped,
         Effect.provide(
           Layer.mergeAll(
-            IdAllocator.layer,
+            IdAllocator.layer.pipe(Layer.provide(NodeCrypto.layer)),
             McpProviderSessions.layer,
             NodeServices.layer,
             NodeCrypto.layer,
@@ -14193,7 +14193,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
       }).pipe(
         Effect.provide(
           Layer.mergeAll(
-            IdAllocator.layer,
+            IdAllocator.layer.pipe(Layer.provide(NodeCrypto.layer)),
             McpProviderSessions.layer,
             NodeServices.layer,
             NodeCrypto.layer,
@@ -14248,7 +14248,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
       }).pipe(
         Effect.provide(
           Layer.mergeAll(
-            IdAllocator.layer,
+            IdAllocator.layer.pipe(Layer.provide(NodeCrypto.layer)),
             McpProviderSessions.layer,
             NodeServices.layer,
             NodeCrypto.layer,

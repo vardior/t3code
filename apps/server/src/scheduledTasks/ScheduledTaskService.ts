@@ -38,7 +38,6 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
-import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Exit from "effect/Exit";
 import * as Duration from "effect/Duration";
 import * as FileSystem from "effect/FileSystem";
@@ -65,7 +64,6 @@ import {
   writeBotPauseFields,
 } from "../bots/BotConfig.ts";
 import { ServerConfig } from "../config.ts";
-import * as ProcessRunner from "../processRunner.ts";
 import * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
 import * as Metrics from "../observability/Metrics.ts";
@@ -567,7 +565,6 @@ export const layer = Layer.effect(
     const serviceScope = yield* Effect.scope;
     const managedFolders = yield* ManagedProjectFolders.ManagedProjectFolders;
     const secretRequests = yield* SecretRequests.SecretRequests;
-    const processRunner = yield* ProcessRunner.ProcessRunner;
     const scheduler = yield* Scheduler.Scheduler;
     const readWebhookOrigin = yield* ScheduledTaskWebhookOrigin;
     const managedPolicy = yield* ManagedPolicy.ManagedPolicy;
@@ -970,7 +967,10 @@ export const layer = Layer.effect(
         (yield* HostProcess.Platform) === "win32"
           ? { command: "cmd.exe", args: ["/d", "/s", "/c", checkCommand] }
           : { command: "/bin/sh", args: ["-c", checkCommand] };
-      const result = yield* processRunner.run({
+      if (Option.isNone(processRunner)) {
+        return yield* taskError("Check commands cannot run on this server.", { taskId: task.id });
+      }
+      const result = yield* processRunner.value.run({
         ...shell,
         cwd: projects[0]?.workspace_root,
         timeout: CHECK_COMMAND_TIMEOUT,
@@ -2059,43 +2059,39 @@ ${checkOutput}`
             : input.schedule.type === "once"
               ? { type: "once", runAt: iso(DateTime.makeUnsafe(input.schedule.runAt)) }
               : input.schedule;
-        const webhook =
-          input.schedule.type === "webhook"
-            ? yield* Effect.gen(function* () {
-                const existing = existingTask === null ? null : yield* findWebhookCredentials(id);
-                const token = existing?.token ?? (yield* newWebhookToken);
-                const signature =
-                  input.schedule.type === "webhook" ? input.schedule.signature : null;
-                // A secretRef is a value the user entered for an agent; this
-                // save consumes it, so it cannot be used again. A replay of a
-                // save that already used it keeps the secret that save stored.
-                const replay = input.commandId !== undefined && existing?.secret != null;
-                const fromRef =
-                  signature?.secretRef === undefined
-                    ? undefined
-                    : yield* secretRequests
-                        .consume({ ref: signature.secretRef, projectId: input.projectId })
-                        .pipe(
-                          Effect.catch((error) =>
-                            replay
-                              ? Effect.void
-                              : Effect.fail(taskError(error.message, { taskId: id })),
-                          ),
-                        );
-                // A ref, when given, is the only source: a plain secret sent
-                // alongside it must not replace what a replayed save stored.
-                const provided = signature?.secretRef === undefined ? signature?.secret : fromRef;
-                const secret = signature == null ? null : (provided ?? existing?.secret ?? null);
-                const secretChanged =
-                  signature == null || provided !== undefined || existing === null;
-                if (signature != null && secret === null) {
-                  return yield* taskError("A webhook signature check needs a signing secret.", {
-                    taskId: id,
-                  });
-                }
-                return { token, secret, secretChanged };
-              })
-            : { token: null, secret: null, secretChanged: true };
+        let webhook: Parameters<typeof saveTask>[4];
+        if (input.schedule.type === "webhook") {
+          const existing = existingTask === null ? null : yield* findWebhookCredentials(id);
+          const token = existing?.token ?? (yield* newWebhookToken);
+          const signature = input.schedule.signature;
+          // A secretRef is a value the user entered for an agent; this
+          // save consumes it, so it cannot be used again. A replay of a
+          // save that already used it keeps the secret that save stored.
+          const replay = input.commandId !== undefined && existing?.secret != null;
+          const fromRef =
+            signature?.secretRef === undefined
+              ? undefined
+              : yield* secretRequests
+                  .consume({ ref: signature.secretRef, projectId: input.projectId })
+                  .pipe(
+                    Effect.catch((error) =>
+                      replay ? Effect.void : Effect.fail(taskError(error.message, { taskId: id })),
+                    ),
+                  );
+          // A ref, when given, is the only source: a plain secret sent
+          // alongside it must not replace what a replayed save stored.
+          const provided = signature?.secretRef === undefined ? signature?.secret : fromRef;
+          const secret = signature == null ? null : (provided ?? existing?.secret ?? null);
+          const secretChanged = signature == null || provided !== undefined || existing === null;
+          if (signature != null && secret === null) {
+            return yield* taskError("A webhook signature check needs a signing secret.", {
+              taskId: id,
+            });
+          }
+          webhook = { token, secret, secretChanged };
+        } else {
+          webhook = { token: null, secret: null, secretChanged: true };
+        }
         const enabled = input.enabled && pausedBots.length === 0;
         const workspaceStrategy = yield* resolveWorkspaceStrategy(
           input.projectId,
@@ -3246,4 +3242,4 @@ ${checkOutput}`
       triggerWebhook,
     });
   }),
-).pipe(Layer.provide(ProcessRunner.layer));
+);

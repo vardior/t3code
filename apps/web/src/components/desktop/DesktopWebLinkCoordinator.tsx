@@ -223,8 +223,11 @@ export function DesktopWebLinkCoordinator() {
     }
     const appPath = promptLinkAppPath(url);
     if (appPath !== null) {
-      const href = appPath === "/new" || appPath.includes("?") ? appPath : `/threads${appPath}`;
-      router.history.push(href);
+      if (appPath === "/new" || appPath.includes("?")) {
+        router.history.push(appPath);
+      } else {
+        await router.navigate({ href: `/threads${appPath}` });
+      }
       return;
     }
     const routeParams = router.state.matches.at(-1)?.params ?? {};
