@@ -224,7 +224,7 @@ export function DesktopWebLinkCoordinator() {
     const appPath = promptLinkAppPath(url);
     if (appPath !== null) {
       const href = appPath === "/new" || appPath.includes("?") ? appPath : `/threads${appPath}`;
-      await router.navigate({ href });
+      router.history.push(href);
       return;
     }
     const routeParams = router.state.matches.at(-1)?.params ?? {};
